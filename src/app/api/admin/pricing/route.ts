@@ -15,10 +15,16 @@ export async function GET() {
 const price = z.number().int().min(0).max(10_000_000);
 const pricingSchema = z.object({
   finishPercents: z.object({ rara: z.number().int(), ultra: z.number().int(), secreta: z.number().int() }).optional(),
-  tiers: z.record(z.object({ gold: price, cash: price })).optional(),
+  tiers: z.record(z.string(), z.object({
+    gold: price,
+    cash: price,
+  })).optional(),
   items: z
     .object({
-      prices: z.record(z.object({ cash: price, moneyCents: price })),
+      prices: z.record(z.string(), z.object({
+        cash: price,
+        moneyCents: price,
+      })),
       moneyDiscountPercent: z.number().int().min(0).max(90),
     })
     .optional(),
