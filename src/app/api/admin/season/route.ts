@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { getClanSeasonPrizes, getMatchScoring, getPeriodPrizes, setClanSeasonPrizes, getPeriodsStatus, getWeekSchedule, setMatchScoring, setPeriodPrizes, setPeriodsEnabled, setWeekSchedule } from "@/lib/site-settings";
-import { createSeason, getCurrentSeason, listSeasons, SeasonError } from "@/lib/seasons";
-import { rewardSchema } from "@/lib/reward-schema";
-import { weekRange } from "@/lib/brt";
-import { closeFinishedPeriods } from "@/lib/ranking-closing";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { getClanSeasonPrizes, getMatchScoring, getPeriodPrizes, setClanSeasonPrizes, getPeriodsStatus, getWeekSchedule, setMatchScoring, setPeriodPrizes, setPeriodsEnabled, setWeekSchedule } from "@/lib/admin/site-settings";
+import { createSeason, getCurrentSeason, listSeasons, SeasonError } from "@/lib/competitive/seasons";
+import { rewardSchema } from "@/lib/economy/reward-schema";
+import { weekRange } from "@/lib/utils/brt";
+import { closeFinishedPeriods } from "@/lib/competitive/ranking-closing";
 
 // Aba Season do Admin: pontuação por duelo, gold do Random, semana, seasons e prêmios
 export async function GET() {

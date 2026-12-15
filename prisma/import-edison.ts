@@ -5,7 +5,7 @@
  *   npx tsx --env-file=.env prisma/import-edison.ts            (só mostra o que vai fazer)
  *   npx tsx --env-file=.env prisma/import-edison.ts --apply    (grava)
  *
- * - Cartas novas entram com preço da categoria (src/lib/card-prices.ts).
+ * - Cartas novas entram com preço da categoria (src/lib/economy/card-prices.ts).
  * - Blackwing, Frog, Lightsworn e Elemental HERO Absolute Zero ficam NÃO LANÇADAS
  *   (existem, mas ficam fora da loja até o Admin lançar na aba Lançamentos).
  * - As cartas do lançamento ficam não lançadas e presas ao lançamento programado.
@@ -14,9 +14,9 @@
  * Pode rodar de novo: não duplica nada e não mexe em preço manual.
  */
 import { PrismaClient } from "@prisma/client";
-import { listingFor } from "../src/lib/card-prices";
-import { getShopPricing } from "../src/lib/site-settings";
-import { HIDDEN_CARD_NAMES, siteAddedAtForNewCard } from "../src/lib/site";
+import { listingFor } from "../src/lib/economy/card-prices";
+import { getShopPricing } from "../src/lib/admin/site-settings";
+import { HIDDEN_CARD_NAMES, siteAddedAtForNewCard } from "../src/lib/utils/site";
 
 const prisma = new PrismaClient();
 const API = "https://db.ygoprodeck.com/api/v7/cardinfo.php";

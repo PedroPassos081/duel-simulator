@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import argon2 from "argon2";
 import { prisma } from "@/lib/prisma";
-import { registerSchema } from "@/lib/validation";
+import { registerSchema } from "@/lib/utils/validation";
 import {
   createVerificationCode,
   sendVerificationEmail,
-} from "@/lib/email-verification";
+} from "@/lib/auth/email-verification";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);

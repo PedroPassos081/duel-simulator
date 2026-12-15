@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import type { ShopListing, UserCardOwnership } from "@prisma/client";
-import { ROOM_BANLISTS } from "@/lib/banlist-shared";
-import { getPools, isInPool } from "@/lib/card-pools";
-import { getActivePromos, processDueReleases, promoPrice } from "@/lib/card-releases";
+import { ROOM_BANLISTS } from "@/lib/cards/banlist-shared";
+import { getPools, isInPool } from "@/lib/cards/card-pools";
+import { getActivePromos, processDueReleases, promoPrice } from "@/lib/cards/card-releases";
 
 const ROOM_IDS = ROOM_BANLISTS.map((r) => r.id);
 

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getAdmin } from "@/lib/admin-server";
-import { GoldEventError, buildAnnouncement, deleteGoldEvent, publishAnnouncement } from "@/lib/gold-events";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { GoldEventError, buildAnnouncement, deleteGoldEvent, publishAnnouncement } from "@/lib/economy/gold-events";
 
 // GET: anúncio pronto para esse evento
 export async function GET(_req: Request, { params }: { params: { id: string } }) {

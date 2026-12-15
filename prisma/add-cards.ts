@@ -7,9 +7,9 @@
  * Carta que já existe no jogo não muda (só entra no pool da sala, se pedido).
  */
 import { PrismaClient } from "@prisma/client";
-import { listingFor } from "../src/lib/card-prices";
-import { getShopPricing } from "../src/lib/site-settings";
-import { siteAddedAtForNewCard } from "../src/lib/site";
+import { listingFor } from "../src/lib/economy/card-prices";
+import { getShopPricing } from "../src/lib/admin/site-settings";
+import { siteAddedAtForNewCard } from "../src/lib/utils/site";
 
 const prisma = new PrismaClient();
 const API = "https://db.ygoprodeck.com/api/v7/cardinfo.php";

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Hourglass, Swords } from "lucide-react";
-import { alertMatchFound } from "@/lib/duel-alerts";
+import { alertMatchFound } from "@/lib/duel/duel-alerts";
 
 type MyMatch =
   | {

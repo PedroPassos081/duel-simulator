@@ -11,10 +11,10 @@ import {
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { CREDIT_LABEL_PLURAL } from "@/lib/shop-rules";
+import { auth } from "@/lib/auth/auth";
+import { CREDIT_LABEL_PLURAL } from "@/lib/economy/shop-rules";
 import { prisma } from "@/lib/prisma";
-import { ART, cardArt } from "@/lib/card-art";
+import { ART, cardArt } from "@/lib/cards/card-art";
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("pt-BR", {

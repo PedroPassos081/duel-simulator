@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { MatchmakingError, getQueueStatus, joinTournamentQueue, leaveQueue } from "@/lib/matchmaking";
+import { auth } from "@/lib/auth/auth";
+import { MatchmakingError, getQueueStatus, joinTournamentQueue, leaveQueue } from "@/lib/duel/matchmaking";
 
 async function currentUserId() {
   const session = await auth();

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
+import { getAdmin } from "@/lib/admin/admin-server";
 import {
   ReleaseError,
   assignCards,
@@ -14,9 +14,9 @@ import {
   releaseNow,
   scheduleRoom,
   updateRelease,
-} from "@/lib/card-releases";
-import { getRoomSchedules } from "@/lib/site-settings";
-import { DUEL_ROOMS } from "@/lib/duel-rooms";
+} from "@/lib/cards/card-releases";
+import { getRoomSchedules } from "@/lib/admin/site-settings";
+import { DUEL_ROOMS } from "@/lib/duel/duel-rooms";
 
 // Aba Lançamentos do Admin: abertura das salas, lançamentos programados e cartas não lançadas
 export async function GET() {

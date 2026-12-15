@@ -6,7 +6,7 @@ import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { CLAN_MAX_MEMBERS, canManageInvites, decideSettings, decideVault, roleLabel } from "@/lib/clans/roles";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { ART, cardArt, clanArchetype } from "@/lib/card-art";
+import { ART, cardArt, clanArchetype } from "@/lib/cards/card-art";
 import type { Act, ClanData, NoClanData } from "./types";
 import {
   DonationTab,

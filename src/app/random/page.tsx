@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Ban, CheckCircle2, Layers3, Lock, Swords, Users } from "lucide-react";
 import { BanlistGallery } from "@/components/BanlistGallery";
 import { LiveDuels } from "@/components/LiveDuels";
-import { alertMatchFound, askNotificationPermission, keepScreenOn, unlockAlerts } from "@/lib/duel-alerts";
+import { alertMatchFound, askNotificationPermission, keepScreenOn, unlockAlerts } from "@/lib/duel/duel-alerts";
 import { MillenniumPyramid } from "@/components/theme/EgyptIcons";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 

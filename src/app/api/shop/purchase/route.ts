@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { bulkPurchaseSchema, purchaseSchema } from "@/lib/validation";
-import { purchaseCard, purchaseCards, EconomyError } from "@/lib/economy";
+import { auth } from "@/lib/auth/auth";
+import { bulkPurchaseSchema, purchaseSchema } from "@/lib/utils/validation";
+import { purchaseCard, purchaseCards, EconomyError } from "@/lib/economy/economy";
 
 export async function POST(req: Request) {
   const session = await auth();

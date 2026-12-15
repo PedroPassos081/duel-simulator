@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { EconomyError, upgradeCardFinish } from "@/lib/economy";
+import { auth } from "@/lib/auth/auth";
+import { EconomyError, upgradeCardFinish } from "@/lib/economy/economy";
 
 const upgradeSchema = z.object({
   cardId: z.number().int().positive(),

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getViewer } from "@/lib/admin-server";
+import { getViewer } from "@/lib/admin/admin-server";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 import { PostForm } from "../PostForm";
 

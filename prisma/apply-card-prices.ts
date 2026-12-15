@@ -4,10 +4,10 @@
 //   npm run prisma:apply-prices
 //
 import { PrismaClient } from "@prisma/client";
-import { PRICE_TIERS } from "../src/lib/card-prices";
-import { applyTierPrices } from "../src/lib/admin-pricing";
-import { getShopPricing } from "../src/lib/site-settings";
-import { HIDDEN_CARD_NAMES } from "../src/lib/site";
+import { PRICE_TIERS } from "../src/lib/economy/card-prices";
+import { applyTierPrices } from "../src/lib/admin/admin-pricing";
+import { getShopPricing } from "../src/lib/admin/site-settings";
+import { HIDDEN_CARD_NAMES } from "../src/lib/utils/site";
 
 const prisma = new PrismaClient();
 const CHUNK = 150; // cartas por requisição à YGOPRODeck

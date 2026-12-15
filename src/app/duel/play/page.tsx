@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import type { Card, DeckSection } from "@/types/card";
 import { CosmeticArtImage } from "@/components/cosmetics/CosmeticArt";
-import { alertMatchFound, alertYourTurn, isTurnAlertOn, setTurnAlert, unlockAlerts } from "@/lib/duel-alerts";
+import { alertMatchFound, alertYourTurn, isTurnAlertOn, setTurnAlert, unlockAlerts } from "@/lib/duel/duel-alerts";
 
 type EquippedDeck = {
   id: string;

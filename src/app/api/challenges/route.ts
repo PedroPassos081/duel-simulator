@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { ChallengeError, claimChallenge, getChallenges } from "@/lib/challenges";
+import { auth } from "@/lib/auth/auth";
+import { ChallengeError, claimChallenge, getChallenges } from "@/lib/economy/challenges";
 
 export const dynamic = "force-dynamic";
 

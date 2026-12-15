@@ -29,7 +29,7 @@ model Card {
   imageUrl    String?
   releaseDate DateTime? // lançamento no TCG (YGOPRODeck misc_info.tcg_date)
   // Quando a carta entrou no jogo. Vazio = entrou até o lançamento do site (todas
-  // essas contam como a mesma data). Ver src/lib/site.ts
+  // essas contam como a mesma data). Ver src/lib/utils/site.ts
   siteAddedAt DateTime?
   // Carta que já existe no banco mas ainda não foi lançada no jogo (fora da loja).
   // Lança pelo Admin (aba Lançamentos), na hora ou num lançamento programado.
@@ -69,7 +69,7 @@ model User {
   emailVerified DateTime?
   name          String?
   passwordHash  String?
-  role          String    @default("player") // player | admin (ver src/lib/admin.ts)
+  role          String    @default("player") // player | admin (ver src/lib/admin/admin.ts)
   // Suspensão aplicada pelo Admin (null = conta liberada; ano 9999 = permanente)
   suspendedUntil   DateTime?
   suspensionReason String?
@@ -353,7 +353,7 @@ model Purchase {
 
 // Venda de cartas na loja: uma linha por cópia vendida.
 // origin = de onde a cópia tinha vindo (gold | cash = compra na loja; free = prêmio/presente).
-// Serve para saber quantas cópias de cada origem ainda restam. Regras em src/lib/card-sale-rules.ts
+// Serve para saber quantas cópias de cada origem ainda restam. Regras em src/lib/economy/card-sale-rules.ts
 model CardSale {
   id        String   @id @default(cuid())
   userId    String
@@ -382,7 +382,7 @@ model SiteSetting {
 
 model Cosmetic {
   id          String   @id @default(cuid())
-  type        String // sleeve | playmat | frame | name_style (ver src/lib/cosmetic-types.ts)
+  type        String // sleeve | playmat | frame | name_style (ver src/lib/cosmetics/cosmetic-types.ts)
   name        String
   description String?
   imageUrl    String?
@@ -438,7 +438,7 @@ model MatchQueueEntry {
   id         String   @id @default(cuid())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  room       String // slifer | obelisk (ver src/lib/duel-rooms.ts)
+  room       String // slifer | obelisk (ver src/lib/duel/duel-rooms.ts)
   deckId     String
   createdAt  DateTime @default(now())
   lastSeenAt DateTime @default(now()) // atualizado pelo polling; entradas antigas são ignoradas
@@ -720,7 +720,7 @@ model StructureDeckPurchase {
 // ======================= RARIDADES / ITENS =======================
 // UserCardOwnership continua sendo o TOTAL de cópias de cada carta. Aqui ficam
 // só as cópias evoluídas (raridade e/ou borda); o resto é Normal sem borda.
-// Regras e itens: src/lib/card-finish.ts
+// Regras e itens: src/lib/cosmetics/card-finish.ts
 
 model UserCardVariant {
   id       String @id @default(cuid())
@@ -736,7 +736,7 @@ model UserCardVariant {
   @@index([userId, cardId])
 }
 
-// Inventário de itens (Pó do Milênio, molduras...). Catálogo em src/lib/card-finish.ts
+// Inventário de itens (Pó do Milênio, molduras...). Catálogo em src/lib/cosmetics/card-finish.ts
 model UserItem {
   userId   String
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -806,7 +806,7 @@ model Tournament {
   format      String            @default("obelisk") // banlist da sala: slifer | obelisk
   startsAt    DateTime
   endsAt      DateTime
-  // Prêmios por colocação: [{ placement, rewards: [GrantPayload...] }] (ver src/lib/tournaments.ts)
+  // Prêmios por colocação: [{ placement, rewards: [GrantPayload...] }] (ver src/lib/competitive/tournaments.ts)
   prizes      Json              @default("[]")
   status      String            @default("open") // open | finished | cancelled
   finishedAt  DateTime?
@@ -1027,7 +1027,7 @@ model CardRelease {
 
 // ======================= PASSE DE BATALHA =======================
 // Temporada mensal com 50 níveis: trilha grátis e trilha Premium (paga em crédito).
-// XP vem dos duelos e das missões diárias/semanais (src/lib/battle-pass.ts).
+// XP vem dos duelos e das missões diárias/semanais (src/lib/economy/battle-pass.ts).
 model BattlePass {
   id               String   @id @default(cuid())
   name             String // ex.: "Temporada 1 · O Despertar do Faraó"

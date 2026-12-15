@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { ProfileStats } from "@/lib/rankings";
+import type { ProfileStats } from "@/lib/competitive/rankings";
 
 const TABS = { all: "Geral", season: "Season", week: "Semana" } as const;
 

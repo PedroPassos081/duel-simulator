@@ -11,16 +11,16 @@ import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { BoxIcon } from "@/components/theme/BoxIcon";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { ART } from "@/lib/card-art";
+import { ART } from "@/lib/cards/card-art";
 import { StructureDecksTab } from "./StructureDecksTab";
 
 import { ItemShopTab } from "./ItemShopTab";
 import { BulkBar } from "./BulkBar";
 import { useRouter } from "next/navigation";
-import { MAX_BULK_SALE } from "@/lib/card-sale-rules";
+import { MAX_BULK_SALE } from "@/lib/economy/card-sale-rules";
 import { FoilCard } from "@/components/FoilCard";
 import { CardFilters } from "@/components/CardFilters";
-import { DEFAULT_FILTERS, applyFilters, monsterTypesOf, type Filters } from "@/lib/card-filters";
+import { DEFAULT_FILTERS, applyFilters, monsterTypesOf, type Filters } from "@/lib/cards/card-filters";
 import {
   BORDERS,
   BORDER_PRICE_MULTIPLIER,
@@ -33,14 +33,14 @@ import {
   type Border,
   type Finish,
   type FinishPercents,
-} from "@/lib/card-finish";
+} from "@/lib/cosmetics/card-finish";
 import type { Card } from "@/types/card";
 import {
   CREDIT_LABEL,
   canBuyNextWithGold,
   goldCopyLimit,
   goldLimitNotice,
-} from "@/lib/shop-rules";
+} from "@/lib/economy/shop-rules";
 
 interface ShopListing {
   id: string;
@@ -136,7 +136,7 @@ function CardsTab() {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [selectedListing, setSelectedListing] = useState<ShopListing | null>(null);
 
-  // Filtros e ordenação (ver src/lib/card-filters.ts)
+  // Filtros e ordenação (ver src/lib/cards/card-filters.ts)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   // Raridade da cópia a comprar: muda o brilho das cartas e o preço (dobra a cada nível)
   const [finish, setFinish] = useState<Finish>("normal");

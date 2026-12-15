@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { BORDERS, FINISHES, ITEMS, type ItemKey } from "@/lib/card-finish";
-import { CollectionError, evolveCard } from "@/lib/collection";
+import { auth } from "@/lib/auth/auth";
+import { BORDERS, FINISHES, ITEMS, type ItemKey } from "@/lib/cosmetics/card-finish";
+import { CollectionError, evolveCard } from "@/lib/economy/collection";
 
 const evolveSchema = z.object({
   cardId: z.number().int().positive(),

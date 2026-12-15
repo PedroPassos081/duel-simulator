@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Flag, GitBranch, Pencil, Plus, Save, X } from "lucide-react";
 import { RewardEditor, RewardList, type Reward, type RewardOptions } from "./RewardEditor";
 import { BracketManager } from "./BracketManager";
-import { fromBrtInput, toBrtInput } from "@/lib/brt";
+import { fromBrtInput, toBrtInput } from "@/lib/utils/brt";
 
 type Phase = "scheduled" | "running" | "ended" | "finished" | "cancelled";
 type StageKey = "A" | "B" | "final";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { createReport, isReportReason, REPORT_MAX_LENGTH, ReportError } from "@/lib/reports";
+import { auth } from "@/lib/auth/auth";
+import { createReport, isReportReason, REPORT_MAX_LENGTH, ReportError } from "@/lib/admin/reports";
 
 const schema = z.object({
   target: z.string().trim().min(1).max(40),

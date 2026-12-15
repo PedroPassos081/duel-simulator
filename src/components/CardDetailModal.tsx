@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { FoilCard } from "@/components/FoilCard";
 import { EyeOfHorus } from "@/components/theme/EgyptIcons";
-import { FINISHES } from "@/lib/card-finish";
-import { SPELL_TRAP_LABELS, copyLimit, monsterTypeLabel } from "@/lib/card-filters";
+import { FINISHES } from "@/lib/cosmetics/card-finish";
+import { SPELL_TRAP_LABELS, copyLimit, monsterTypeLabel } from "@/lib/cards/card-filters";
 import { RoomBanlistStatus } from "@/components/RoomBanlistStatus";
 import type { Card } from "@/types/card";
 

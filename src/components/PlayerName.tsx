@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { nameEffectClass } from "@/lib/cosmetic-types";
+import { nameEffectClass } from "@/lib/cosmetics/cosmetic-types";
 
 interface PlayerNameProps {
   name?: string | null;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { closeReport, countOpenReports, listReports, ReportError, type ReportStatus } from "@/lib/reports";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { closeReport, countOpenReports, listReports, ReportError, type ReportStatus } from "@/lib/admin/reports";
 
 // Aba Denúncias do Admin
 export async function GET(req: Request) {

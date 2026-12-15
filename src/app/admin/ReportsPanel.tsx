@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Archive, CheckCircle2, Flag, Gavel } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
-import { formatRelative } from "@/lib/dates";
-import { REPORT_STATUS, type ReportStatus } from "@/lib/reports-shared";
+import { formatRelative } from "@/lib/utils/dates";
+import { REPORT_STATUS, type ReportStatus } from "@/lib/admin/reports-shared";
 
 interface PersonView {
   username: string | null;

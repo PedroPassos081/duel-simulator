@@ -1,6 +1,6 @@
 "use client";
 
-import { validateDeck, type DeckIssue } from "@/lib/validate-deck";
+import { validateDeck, type DeckIssue } from "@/lib/cards/validate-deck";
 import type { DeckCardUI } from "@/types/card";
 
 export function DeckSummary({

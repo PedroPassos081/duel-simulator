@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { EVENT_TYPES, eventTypeInfo, getEventsInMonth } from "@/lib/calendar";
-import { MONTH_NAMES, currentYearMonth, dayKey, dayKeyOf, formatDate, monthGrid } from "@/lib/dates";
+import { EVENT_TYPES, eventTypeInfo, getEventsInMonth } from "@/lib/competitive/calendar";
+import { MONTH_NAMES, currentYearMonth, dayKey, dayKeyOf, formatDate, monthGrid } from "@/lib/utils/dates";
 import { EyeOfHorus } from "@/components/theme/EgyptIcons";
 import { Cartouche, EgyptBand } from "@/components/theme/EgyptDecor";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { ART } from "@/lib/card-art";
+import { ART } from "@/lib/cards/card-art";
 
 export const dynamic = "force-dynamic";
 

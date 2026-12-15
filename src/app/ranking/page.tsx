@@ -1,13 +1,13 @@
-import { closeFinishedPeriods } from "@/lib/ranking-closing";
+import { closeFinishedPeriods } from "@/lib/competitive/ranking-closing";
 import Link from "next/link";
 import { CalendarRange, Trophy } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 import { EyeOfHorus, ObeliskIcon } from "@/components/theme/EgyptIcons";
-import { ART, cardArt } from "@/lib/card-art";
+import { ART, cardArt } from "@/lib/cards/card-art";
 import { PlayerName } from "@/components/PlayerName";
 import {
   CLAN_RANKING_CATEGORIES,
@@ -17,7 +17,7 @@ import {
   getRanking,
   type PeriodInfo,
   type RankingPeriod,
-} from "@/lib/rankings";
+} from "@/lib/competitive/rankings";
 
 export const dynamic = "force-dynamic";
 

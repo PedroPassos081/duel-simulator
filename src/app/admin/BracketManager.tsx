@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pause, Play, Rocket, Save, Shuffle } from "lucide-react";
 import { BracketView, type BracketData } from "@/components/BracketView";
-import { fromBrtInput, toBrtInput } from "@/lib/brt";
+import { fromBrtInput, toBrtInput } from "@/lib/utils/brt";
 
 export interface BracketTournament {
   id: string;

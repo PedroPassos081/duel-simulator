@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-import { listingFor } from "../src/lib/card-prices";
-import { getShopPricing } from "../src/lib/site-settings";
-import { HIDDEN_CARD_NAMES, siteAddedAtForNewCard } from "../src/lib/site";
+import { listingFor } from "../src/lib/economy/card-prices";
+import { getShopPricing } from "../src/lib/admin/site-settings";
+import { HIDDEN_CARD_NAMES, siteAddedAtForNewCard } from "../src/lib/utils/site";
 
 const prisma = new PrismaClient();
 
@@ -68,7 +68,7 @@ function mergeCards(...catalogs: ApiCard[][]) {
   return [...new Map(catalogs.flat().map((card) => [card.id, card])).values()];
 }
 
-// Preços e limites da loja: por categoria e pelo NOME da carta, em src/lib/card-prices.ts
+// Preços e limites da loja: por categoria e pelo NOME da carta, em src/lib/economy/card-prices.ts
 // (Topo 5000/100, Fortes 2500/50, comum 7+/Fusão 800/16, 5–6/Mágica/Armadilha 400/8, 1–4 200/4).
 
 async function main() {

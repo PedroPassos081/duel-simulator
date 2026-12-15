@@ -17,10 +17,10 @@ import { BattlePassPanel } from "./BattlePassPanel";
 import { BoxIcon } from "@/components/theme/BoxIcon";
 import { FoilCard } from "@/components/FoilCard";
 import { PlayerName } from "@/components/PlayerName";
-import { BORDERS, FINISHES, ITEMS, variantLabel, type Border, type Finish, type ItemKey } from "@/lib/card-finish";
-import { COSMETIC_TYPES, NAME_EFFECTS, RARITY_LABELS } from "@/lib/cosmetic-types";
-import { formatRelative } from "@/lib/dates";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { BORDERS, FINISHES, ITEMS, variantLabel, type Border, type Finish, type ItemKey } from "@/lib/cosmetics/card-finish";
+import { COSMETIC_TYPES, NAME_EFFECTS, RARITY_LABELS } from "@/lib/cosmetics/cosmetic-types";
+import { formatRelative } from "@/lib/utils/dates";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 type Kind = "currency" | "card" | "cosmetic" | "item" | "structure" | "vip";
 type TargetMode = "users" | "all" | "clan";

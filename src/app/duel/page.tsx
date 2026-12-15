@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import type { Card, DeckSection } from "@/types/card";
-import { ART, cardArt } from "@/lib/card-art";
+import { ART, cardArt } from "@/lib/cards/card-art";
 
 type EquippedDeck = {
   id: string;

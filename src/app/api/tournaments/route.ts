@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { listTournaments } from "@/lib/tournaments";
+import { auth } from "@/lib/auth/auth";
+import { listTournaments } from "@/lib/competitive/tournaments";
 
 // Torneios abertos e os últimos finalizados
 export async function GET() {

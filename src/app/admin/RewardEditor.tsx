@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Plus, Search, Trash2 } from "lucide-react";
-import { BORDERS, FINISHES, ITEMS, variantLabel, type Border, type Finish, type ItemKey } from "@/lib/card-finish";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { BORDERS, FINISHES, ITEMS, variantLabel, type Border, type Finish, type ItemKey } from "@/lib/cosmetics/card-finish";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 // Prêmio (mesmo formato do envio do Admin e da premiação dos torneios)
 export type Reward =

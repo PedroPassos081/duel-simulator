@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { validateDeck } from "@/lib/validate-deck";
+import { validateDeck } from "@/lib/cards/validate-deck";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rewardSchema } from "@/lib/reward-schema";
+import { rewardSchema } from "@/lib/economy/reward-schema";
 
 // Formulário de torneio do Admin (criar e editar)
 export const tournamentSchema = z.object({

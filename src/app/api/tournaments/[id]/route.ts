@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { TournamentError, getTournament, joinTournament, leaveTournament } from "@/lib/tournaments";
-import { getBracketView, processBrackets } from "@/lib/brackets";
+import { auth } from "@/lib/auth/auth";
+import { TournamentError, getTournament, joinTournament, leaveTournament } from "@/lib/competitive/tournaments";
+import { getBracketView, processBrackets } from "@/lib/competitive/brackets";
 
 async function currentUserId() {
   const session = await auth();

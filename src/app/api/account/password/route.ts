@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import argon2 from "argon2";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { passwordChangeSchema } from "@/lib/validation";
+import { passwordChangeSchema } from "@/lib/utils/validation";
 
 export async function POST(req: Request) {
   const session = await auth();

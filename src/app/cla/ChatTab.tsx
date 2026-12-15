@@ -5,7 +5,7 @@ import { Lock, MessageCircle, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { RoleBadge } from "@/components/RoleBadge";
-import { formatRelative } from "@/lib/dates";
+import { formatRelative } from "@/lib/utils/dates";
 
 const MAX_LENGTH = 1000;
 

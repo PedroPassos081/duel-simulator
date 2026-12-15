@@ -5,8 +5,8 @@ import { AlertTriangle, Ban, Gavel, KeyRound, Layers, Search, ShieldOff, Trash2 
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
-import { formatDate, formatRelative } from "@/lib/dates";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { formatDate, formatRelative } from "@/lib/utils/dates";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 type ActionType = "warning" | "suspension" | "unsuspend" | "remove_gold" | "remove_cash" | "remove_cards" | "wipe_cards";
 

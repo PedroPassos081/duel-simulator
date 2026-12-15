@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAdmin } from "@/lib/admin-server";
-import { TournamentError, createTournament, tournamentPhase } from "@/lib/tournaments";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { TournamentError, createTournament, tournamentPhase } from "@/lib/competitive/tournaments";
 import { tournamentSchema } from "./schema";
 
 // Torneios (Admin): lista e criação

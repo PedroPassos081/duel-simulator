@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cardArt } from "@/lib/card-art";
+import { cardArt } from "@/lib/cards/card-art";
 
 export type ArtTone = "gold" | "purple" | "blue" | "emerald" | "red";
 

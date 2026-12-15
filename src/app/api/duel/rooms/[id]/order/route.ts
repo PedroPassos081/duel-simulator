@@ -2,7 +2,7 @@ import { withRoomLock } from "@/lib/duel/room-lock";
 import { NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import type { DuelPlayerState } from "@/lib/duel/game-state";
 import { createOcgDuelSession } from "@/lib/duel/ocgcore-session";

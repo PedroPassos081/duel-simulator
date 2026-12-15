@@ -7,8 +7,8 @@ import { MessageCircle, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { RoleBadge } from "@/components/RoleBadge";
-import { formatRelative } from "@/lib/dates";
-import type { CommentView } from "@/lib/news";
+import { formatRelative } from "@/lib/utils/dates";
+import type { CommentView } from "@/lib/admin/news";
 
 type Reply = CommentView["replies"][number];
 

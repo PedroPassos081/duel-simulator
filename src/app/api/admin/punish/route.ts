@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { PunishmentError, punishPlayer } from "@/lib/punishments";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { PunishmentError, punishPlayer } from "@/lib/admin/punishments";
 
 const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("warning") }),

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { BanlistError, deleteBanlist, getBanlistEntries, getPendingChanges, setCardStatus } from "@/lib/banlists";
-import { BAN_STATUSES } from "@/lib/banlist-shared";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { BanlistError, deleteBanlist, getBanlistEntries, getPendingChanges, setCardStatus } from "@/lib/cards/banlists";
+import { BAN_STATUSES } from "@/lib/cards/banlist-shared";
 
 function fail(err: unknown) {
   if (err instanceof BanlistError) return NextResponse.json({ error: err.message }, { status: 422 });

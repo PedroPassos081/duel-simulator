@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { countUnreadMessages } from "@/lib/messages";
+import { auth } from "@/lib/auth/auth";
+import { countUnreadMessages } from "@/lib/utils/messages";
 
 // Quantas mensagens não lidas (o número no envelope do topo)
 export async function GET() {

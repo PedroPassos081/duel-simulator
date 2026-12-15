@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getViewer } from "@/lib/admin-server";
+import { getViewer } from "@/lib/admin/admin-server";
 
 // Apaga um comentário: o autor apaga o próprio; o Admin apaga qualquer um.
 // O texto some, mas as respostas dos outros continuam.

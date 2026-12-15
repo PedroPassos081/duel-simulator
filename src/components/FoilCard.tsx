@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import type { Border, Finish } from "@/lib/card-finish";
+import type { Border, Finish } from "@/lib/cosmetics/card-finish";
 
 /**
  * Carta com o brilho da raridade e a borda (efeitos em .foil-* no globals.css).

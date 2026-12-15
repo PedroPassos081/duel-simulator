@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { BattlePassError, buyPremium, claimMission, claimReward, getPassView } from "@/lib/battle-pass";
+import { auth } from "@/lib/auth/auth";
+import { BattlePassError, buyPremium, claimMission, claimReward, getPassView } from "@/lib/economy/battle-pass";
 
 export const dynamic = "force-dynamic";
 

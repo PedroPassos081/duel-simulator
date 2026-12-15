@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { listConversations, MESSAGE_MAX_LENGTH, MessageError, sendDirectMessage } from "@/lib/messages";
+import { auth } from "@/lib/auth/auth";
+import { listConversations, MESSAGE_MAX_LENGTH, MessageError, sendDirectMessage } from "@/lib/utils/messages";
 
 async function userId() {
   const session = await auth();

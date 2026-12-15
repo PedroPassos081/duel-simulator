@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Minus, Plus } from "lucide-react";
 import { CreditIcon } from "@/components/theme/CurrencyIcons";
 import { MillenniumPouch } from "@/components/theme/EgyptIcons";
-import { ITEMS } from "@/lib/card-finish";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { ITEMS } from "@/lib/cosmetics/card-finish";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 interface ShopItem {
   key: keyof typeof ITEMS;

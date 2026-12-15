@@ -7,8 +7,8 @@ import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
-import { ART } from "@/lib/card-art";
-import { formatRelative } from "@/lib/dates";
+import { ART } from "@/lib/cards/card-art";
+import { formatRelative } from "@/lib/utils/dates";
 
 const MAX_LENGTH = 1000;
 

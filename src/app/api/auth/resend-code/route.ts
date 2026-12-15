@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import {
   createVerificationCode,
   sendVerificationEmail,
-} from "@/lib/email-verification";
+} from "@/lib/auth/email-verification";
 import { prisma } from "@/lib/prisma";
-import { resendVerificationSchema } from "@/lib/validation";
+import { resendVerificationSchema } from "@/lib/utils/validation";
 
 export async function POST(req: Request) {
   const parsed = resendVerificationSchema.safeParse(await req.json().catch(() => null));

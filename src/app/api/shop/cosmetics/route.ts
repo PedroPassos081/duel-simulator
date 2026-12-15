@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { listShopCosmetics } from "@/lib/battle-pass";
-import { purchaseCosmetic } from "@/lib/cosmetics";
-import { EconomyError } from "@/lib/economy";
+import { auth } from "@/lib/auth/auth";
+import { listShopCosmetics } from "@/lib/economy/battle-pass";
+import { purchaseCosmetic } from "@/lib/cosmetics/cosmetics";
+import { EconomyError } from "@/lib/economy/economy";
 
 async function currentUserId() {
   const session = await auth();

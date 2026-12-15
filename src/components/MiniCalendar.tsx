@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { EyeOfHorus, MillenniumPyramid } from "@/components/theme/EgyptIcons";
 import { Cartouche } from "@/components/theme/EgyptDecor";
-import { eventTypeInfo, getEventsInMonth, getUpcomingEvents } from "@/lib/calendar";
-import { MONTH_NAMES, WEEKDAY_SHORT, currentYearMonth, dayKey, dayKeyOf, formatDate, monthGrid } from "@/lib/dates";
+import { eventTypeInfo, getEventsInMonth, getUpcomingEvents } from "@/lib/competitive/calendar";
+import { MONTH_NAMES, WEEKDAY_SHORT, currentYearMonth, dayKey, dayKeyOf, formatDate, monthGrid } from "@/lib/utils/dates";
 
 const UPCOMING_COUNT = 5;
 

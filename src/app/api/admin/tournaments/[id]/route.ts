@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAdmin } from "@/lib/admin-server";
-import { TournamentError, cancelTournament, finalizeTournament, getTournament, updateTournament } from "@/lib/tournaments";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { TournamentError, cancelTournament, finalizeTournament, getTournament, updateTournament } from "@/lib/competitive/tournaments";
 import { tournamentSchema } from "../schema";
 
 function handle(err: unknown) {

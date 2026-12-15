@@ -8,7 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { CosmeticArtImage, PlaymatView, SleeveView } from "@/components/cosmetics/CosmeticArt";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { COSMETIC_TYPES, RARITY_LABELS, SOURCE_LABELS } from "@/lib/cosmetic-types";
+import { COSMETIC_TYPES, RARITY_LABELS, SOURCE_LABELS } from "@/lib/cosmetics/cosmetic-types";
 
 interface Cosmetic {
   id: string;

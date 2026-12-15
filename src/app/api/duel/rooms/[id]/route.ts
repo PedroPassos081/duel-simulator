@@ -1,11 +1,11 @@
 import { duelAppearance, duelUserSelect } from "@/lib/duel/appearance";
 import { withRoomLock } from "@/lib/duel/room-lock";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { isDuelGameState, type DuelChainState } from "@/lib/duel/game-state";
-import { getBracketRoomInfo, joinBracketGame } from "@/lib/brackets";
-import { settleMatch } from "@/lib/match-results";
+import { getBracketRoomInfo, joinBracketGame } from "@/lib/competitive/brackets";
+import { settleMatch } from "@/lib/competitive/match-results";
 import { checkClockTimeout, clockView, isDuelClock, syncClock } from "@/lib/duel/clock";
 import {
   getOcgDuelSessionSnapshot,

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { DUEL_ROOMS, type DuelRoomId } from "@/lib/duel-rooms";
-import { MatchmakingError, getQueueStatus, joinQueue, leaveQueue } from "@/lib/matchmaking";
+import { auth } from "@/lib/auth/auth";
+import { DUEL_ROOMS, type DuelRoomId } from "@/lib/duel/duel-rooms";
+import { MatchmakingError, getQueueStatus, joinQueue, leaveQueue } from "@/lib/duel/matchmaking";
 
 const joinSchema = z.object({
   rooms: z

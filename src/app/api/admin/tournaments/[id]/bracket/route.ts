@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { TournamentError } from "@/lib/tournaments";
-import { activateBracket, generateBracket, getBracketView, pauseBracket, processBrackets, updateBracketSettings } from "@/lib/brackets";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { TournamentError } from "@/lib/competitive/tournaments";
+import { activateBracket, generateBracket, getBracketView, pauseBracket, processBrackets, updateBracketSettings } from "@/lib/competitive/brackets";
 
 // Torneio em chaves (Admin): ver as chaves, sortear, ativar, pausar e mudar horários/vagas
 export async function GET(_req: Request, { params }: { params: { id: string } }) {

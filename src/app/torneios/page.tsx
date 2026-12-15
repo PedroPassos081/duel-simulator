@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, GitBranch, Swords, Trophy, Users } from "lucide-react";
 import { BracketView, type BracketData } from "@/components/BracketView";
-import { alertMatchFound, askNotificationPermission, unlockAlerts } from "@/lib/duel-alerts";
+import { alertMatchFound, askNotificationPermission, unlockAlerts } from "@/lib/duel/duel-alerts";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 import { MillenniumPyramid } from "@/components/theme/EgyptIcons";
-import { ART } from "@/lib/card-art";
+import { ART } from "@/lib/cards/card-art";
 
 type Phase = "scheduled" | "running" | "ended" | "finished" | "cancelled";
 

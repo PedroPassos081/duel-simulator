@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAdmin } from "@/lib/admin-server";
+import { getAdmin } from "@/lib/admin/admin-server";
 
 // Listas para os formulários do Admin: clãs (envio por clã), Structure Decks (prêmio) e banlists (torneio)
 export async function GET() {

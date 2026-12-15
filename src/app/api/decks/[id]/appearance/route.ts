@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { DeckAppearanceError, validateDeckAppearance } from "@/lib/deck-appearance";
+import { DeckAppearanceError, validateDeckAppearance } from "@/lib/cosmetics/deck-appearance";
 
 const appearanceSchema = z.object({
   sleeveId: z.string().min(1).nullable().optional(),

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarPlus, DoorClosed, DoorOpen, Lock, Plus, Rocket, Save, Search, Trash2 } from "lucide-react";
-import { addDays, formatBrt, fromBrtInput, toBrtInput } from "@/lib/brt";
+import { addDays, formatBrt, fromBrtInput, toBrtInput } from "@/lib/utils/brt";
 
 interface RoomRow {
   id: string;

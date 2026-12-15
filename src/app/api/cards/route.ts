@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ROOM_BANLISTS } from "@/lib/banlist-shared";
-import { getPools, isInPool } from "@/lib/card-pools";
-import { auth } from "@/lib/auth";
-import { getBestVariants } from "@/lib/collection";
+import { ROOM_BANLISTS } from "@/lib/cards/banlist-shared";
+import { getPools, isInPool } from "@/lib/cards/card-pools";
+import { auth } from "@/lib/auth/auth";
+import { getBestVariants } from "@/lib/economy/collection";
 
 export async function GET(req: Request) {
   const session = await auth();

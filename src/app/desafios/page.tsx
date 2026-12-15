@@ -7,7 +7,7 @@ import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { MillenniumPyramid } from "@/components/theme/EgyptIcons";
-import { ART } from "@/lib/card-art";
+import { ART } from "@/lib/cards/card-art";
 
 interface Item {
   key: string;

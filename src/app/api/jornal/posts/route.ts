@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createPost } from "@/lib/news";
-import { getViewer } from "@/lib/admin-server";
+import { createPost } from "@/lib/admin/news";
+import { getViewer } from "@/lib/admin/admin-server";
 import { postSchema } from "./schema";
 
 // Publicar no jornal: exclusivo do Admin

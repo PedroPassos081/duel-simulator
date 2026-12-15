@@ -1,7 +1,7 @@
 import { withRoomLock } from "@/lib/duel/room-lock";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { checkClockTimeout, syncClock } from "@/lib/duel/clock";
 

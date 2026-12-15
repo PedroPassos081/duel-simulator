@@ -2,18 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { LogOut, Mail } from "lucide-react";
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
-import { auth, signOut } from "@/lib/auth";
+import { auth, signOut } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { CREDIT_LABEL_PLURAL } from "@/lib/shop-rules";
+import { CREDIT_LABEL_PLURAL } from "@/lib/economy/shop-rules";
 import { Avatar } from "@/components/Avatar";
-import { toAvatarProps, toPlayerNameProps, userAvatarSelect } from "@/lib/avatar";
+import { toAvatarProps, toPlayerNameProps, userAvatarSelect } from "@/lib/cosmetics/avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { DesktopNavLinks, MobileNavMenu } from "@/components/NavLinks";
 import { countPendingApprovals } from "@/lib/clans/service";
-import { isAdmin } from "@/lib/admin";
-import { getPendingWarnings } from "@/lib/punishments";
+import { isAdmin } from "@/lib/admin/admin";
+import { getPendingWarnings } from "@/lib/admin/punishments";
 import { WarningsBanner } from "@/components/WarningsBanner";
-import { countUnreadMessages } from "@/lib/messages";
+import { countUnreadMessages } from "@/lib/utils/messages";
 import { TournamentMatchNotice } from "@/components/TournamentMatchNotice";
 
 export async function Navbar() {

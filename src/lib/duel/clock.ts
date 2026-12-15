@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { expireDuel } from "@/lib/duel/expiry";
 import { isDuelGameState, type DuelGameState } from "@/lib/duel/game-state";
 import { getOcgDuelSessionSnapshot } from "@/lib/duel/ocgcore-session";
-import { settleMatch } from "@/lib/match-results";
-import { onBracketGameFinished } from "@/lib/brackets";
+import { settleMatch } from "@/lib/competitive/match-results";
+import { onBracketGameFinished } from "@/lib/competitive/brackets";
 
 // ---------------------------------------------------------------------------
 // RELÓGIO DO DUELO (tipo relógio de xadrez)

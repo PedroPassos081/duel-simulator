@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { PricingError, getCardPrice, resetCardPrice, setCardPrice } from "@/lib/admin-pricing";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { PricingError, getCardPrice, resetCardPrice, setCardPrice } from "@/lib/admin/admin-pricing";
 
 function handle(err: unknown) {
   if (err instanceof PricingError) return NextResponse.json({ error: err.message }, { status: 422 });

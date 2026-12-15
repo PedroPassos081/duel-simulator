@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Sparkles, X } from "lucide-react";
 import { FoilCard } from "@/components/FoilCard";
 import { StructureBox } from "@/components/StructureBox";
-import { FINISHES, type Finish } from "@/lib/card-finish";
+import { FINISHES, type Finish } from "@/lib/cosmetics/card-finish";
 
 export interface StructureCard {
   id: number;

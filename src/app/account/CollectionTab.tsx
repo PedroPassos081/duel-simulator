@@ -15,7 +15,7 @@ import {
   type Finish,
   type ItemKey,
   type Variant,
-} from "@/lib/card-finish";
+} from "@/lib/cosmetics/card-finish";
 
 interface Copy extends Variant {
   quantity: number;

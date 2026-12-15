@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAdmin } from "@/lib/admin-server";
-import { HIDDEN_CARD_NAMES } from "@/lib/site";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { HIDDEN_CARD_NAMES } from "@/lib/utils/site";
 
 // Busca no catálogo inteiro (não só nas cartas do Admin) para enviar a jogadores
 export async function GET(req: Request) {

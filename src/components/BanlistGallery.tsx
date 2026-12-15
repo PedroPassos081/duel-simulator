@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
-import { BAN_STATUS_INFO, type BanStatus } from "@/lib/banlist-shared";
+import { BAN_STATUS_INFO, type BanStatus } from "@/lib/cards/banlist-shared";
 
 export interface BanlistCard {
   cardId: number;

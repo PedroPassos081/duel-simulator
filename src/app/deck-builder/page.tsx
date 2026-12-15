@@ -6,14 +6,14 @@ import { CardGrid } from "@/components/CardGrid";
 import { CardFilters } from "@/components/CardFilters";
 import { CardDetailModal } from "@/components/CardDetailModal";
 import { EyeOfHorus } from "@/components/theme/EgyptIcons";
-import { DEFAULT_FILTERS, applyFilters, copyLimit, isExtraDeck, monsterTypesOf, type Filters } from "@/lib/card-filters";
+import { DEFAULT_FILTERS, applyFilters, copyLimit, isExtraDeck, monsterTypesOf, type Filters } from "@/lib/cards/card-filters";
 import { DeckSection } from "@/components/DeckSection";
 import { DeckSummary } from "@/components/DeckSummary";
 import { DuelStylePanel } from "@/components/DuelStylePanel";
 import { SavedDecks, type SavedDeck } from "@/components/SavedDecks";
 import { useDeckBuilderStore } from "@/store/deck-builder-store";
-import { exportYdk } from "@/lib/ydk";
-import { ART, cardArt } from "@/lib/card-art";
+import { exportYdk } from "@/lib/cards/ydk";
+import { ART, cardArt } from "@/lib/cards/card-art";
 import type { Card, DeckSection as Section } from "@/types/card";
 
 // Cartas mostradas de uma vez na lista do Main/Side (desenhar centenas com brilho pesa)

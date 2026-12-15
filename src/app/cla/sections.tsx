@@ -17,7 +17,7 @@ import {
   roleLabel,
   type ClanRole,
 } from "@/lib/clans/roles";
-import { formatDate, formatRelative } from "@/lib/dates";
+import { formatDate, formatRelative } from "@/lib/utils/dates";
 import type { Act, ClanData, Prize } from "./types";
 import { DecisionHint, NumberInput, Panel, inputClass, primaryButton, secondaryButton } from "./ui";
 

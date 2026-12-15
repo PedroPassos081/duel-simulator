@@ -1,9 +1,9 @@
 import { ShieldAlert } from "lucide-react";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { ART } from "@/lib/card-art";
-import { getViewer } from "@/lib/admin-server";
-import { getCardSalePercent } from "@/lib/site-settings";
+import { ART } from "@/lib/cards/card-art";
+import { getViewer } from "@/lib/admin/admin-server";
+import { getCardSalePercent } from "@/lib/admin/site-settings";
 import { AdminPanel } from "./AdminPanel";
 
 export const dynamic = "force-dynamic";

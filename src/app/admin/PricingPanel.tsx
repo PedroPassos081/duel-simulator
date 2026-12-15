@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { RotateCcw, Save, Search } from "lucide-react";
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { MillenniumPouch } from "@/components/theme/EgyptIcons";
-import { ITEMS, type FinishPercents } from "@/lib/card-finish";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { ITEMS, type FinishPercents } from "@/lib/cosmetics/card-finish";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 type TierKey = "top" | "strong" | "high" | "mid" | "low";
 type ItemKey = "po_milenio_raro" | "po_milenio_ultra" | "po_milenio_secret";

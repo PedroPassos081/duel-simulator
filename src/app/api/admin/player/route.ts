@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAdmin } from "@/lib/admin-server";
-import { getPlayerStatus } from "@/lib/punishments";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { getPlayerStatus } from "@/lib/admin/punishments";
 
 // Situação de um jogador (saldo, cartas, suspensão, histórico de punições)
 export async function GET(req: Request) {

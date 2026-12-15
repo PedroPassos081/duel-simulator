@@ -1,6 +1,6 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { NextResponse } from "next/server";
-import { listLiveDuels } from "@/lib/spectate";
+import { listLiveDuels } from "@/lib/duel/spectate";
 
 export const dynamic = "force-dynamic";
 

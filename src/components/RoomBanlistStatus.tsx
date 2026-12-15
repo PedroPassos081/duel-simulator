@@ -1,4 +1,4 @@
-import { BAN_STATUS_INFO, ROOM_BANLISTS, statusIn } from "@/lib/banlist-shared";
+import { BAN_STATUS_INFO, ROOM_BANLISTS, statusIn } from "@/lib/cards/banlist-shared";
 
 /** Situação da carta em cada sala: Proibida, Limitada (1), Semi-limitada (2) ou Livre (3). */
 export function RoomBanlistStatus({ entries, rooms }: { entries?: { format?: string; status: string }[]; rooms?: string[] }) {

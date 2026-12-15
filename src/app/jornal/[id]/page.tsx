@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getViewer } from "@/lib/admin-server";
+import { getViewer } from "@/lib/admin/admin-server";
 import { Avatar } from "@/components/Avatar";
 import { PlayerName } from "@/components/PlayerName";
 import { RoleBadge } from "@/components/RoleBadge";
@@ -9,8 +9,8 @@ import { CommentsSection } from "@/components/CommentsSection";
 import { PostAdminActions } from "./PostAdminActions";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { formatDate } from "@/lib/dates";
-import { POST_TYPES, getPost, getPostComments } from "@/lib/news";
+import { formatDate } from "@/lib/utils/dates";
+import { POST_TYPES, getPost, getPostComments } from "@/lib/admin/news";
 
 export const dynamic = "force-dynamic";
 

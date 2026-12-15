@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Flag, X } from "lucide-react";
-import { REPORT_MAX_LENGTH, REPORT_MIN_LENGTH, REPORT_REASONS, type ReportReason } from "@/lib/reports-shared";
+import { REPORT_MAX_LENGTH, REPORT_MIN_LENGTH, REPORT_REASONS, type ReportReason } from "@/lib/admin/reports-shared";
 
 /** Botão "Denunciar" do perfil: escolhe o motivo e conta o que aconteceu. */
 export function ReportButton({ username }: { username: string }) {

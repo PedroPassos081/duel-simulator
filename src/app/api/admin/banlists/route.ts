@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { BanlistError, createBanlist, listBanlists } from "@/lib/banlists";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { BanlistError, createBanlist, listBanlists } from "@/lib/cards/banlists";
 
 // Aba Banlists do Admin: todas as banlists (salas e torneios)
 export async function GET() {

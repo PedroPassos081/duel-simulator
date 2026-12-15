@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { EconomyError } from "@/lib/economy";
-import { MAX_ITEMS_PER_PURCHASE, buyShopItem, isShopItemKey, listShopItems } from "@/lib/item-shop";
+import { auth } from "@/lib/auth/auth";
+import { EconomyError } from "@/lib/economy/economy";
+import { MAX_ITEMS_PER_PURCHASE, buyShopItem, isShopItemKey, listShopItems } from "@/lib/economy/item-shop";
 
 async function currentUserId() {
   const session = await auth();

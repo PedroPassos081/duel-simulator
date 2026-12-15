@@ -3,7 +3,7 @@
 import type { Card, DeckSection } from "@/types/card";
 import { FoilCard } from "@/components/FoilCard";
 import { CardInfoButton } from "@/components/CardDetailModal";
-import { isExtraDeck } from "@/lib/card-filters";
+import { isExtraDeck } from "@/lib/cards/card-filters";
 
 export function CardGrid({
   cards,

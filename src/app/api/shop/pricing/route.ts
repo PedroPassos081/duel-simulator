@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getShopPricing } from "@/lib/site-settings";
+import { getShopPricing } from "@/lib/admin/site-settings";
 
 export const dynamic = "force-dynamic";
 

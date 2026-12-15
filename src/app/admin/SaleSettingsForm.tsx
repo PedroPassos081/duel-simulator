@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { GoldIcon } from "@/components/theme/CurrencyIcons";
-import { MAX_SALE_PERCENT, MIN_SALE_PERCENT } from "@/lib/card-sale-rules";
+import { MAX_SALE_PERCENT, MIN_SALE_PERCENT } from "@/lib/economy/card-sale-rules";
 
 // Preço de exemplo para mostrar quanto a carta renderia
 const EXAMPLE_PRICE = 2500;

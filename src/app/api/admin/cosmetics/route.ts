@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { AdminGrantError, createCosmetic } from "@/lib/admin-grants";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { AdminGrantError, createCosmetic } from "@/lib/admin/admin-grants";
 
 const cosmeticSchema = z.object({
   type: z.string().min(1),

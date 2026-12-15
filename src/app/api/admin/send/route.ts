@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { AdminGrantError, sendToPlayers } from "@/lib/admin-grants";
-import { rewardSchema, targetSchema } from "@/lib/reward-schema";
-import { EconomyError } from "@/lib/economy";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { AdminGrantError, sendToPlayers } from "@/lib/admin/admin-grants";
+import { rewardSchema, targetSchema } from "@/lib/economy/reward-schema";
+import { EconomyError } from "@/lib/economy/economy";
 
 const sendSchema = z.object({
   // Novo: destino (jogadores, todos ou clã). "recipients" continua aceito (só @usuários).

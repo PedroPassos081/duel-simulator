@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { EconomyError } from "@/lib/economy";
-import { listStructureDecks, purchaseStructureDeck } from "@/lib/structure-decks";
+import { auth } from "@/lib/auth/auth";
+import { EconomyError } from "@/lib/economy/economy";
+import { listStructureDecks, purchaseStructureDeck } from "@/lib/cards/structure-decks";
 
 const purchaseSchema = z.object({
   structureDeckId: z.string().min(1),

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { GoldEventError, buildAnnouncement, createGoldEvent, listGoldEvents } from "@/lib/gold-events";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { GoldEventError, buildAnnouncement, createGoldEvent, listGoldEvents } from "@/lib/economy/gold-events";
 
 const goldEventSchema = z.object({
   name: z.string().trim().min(3, "Dê um nome ao evento.").max(80),

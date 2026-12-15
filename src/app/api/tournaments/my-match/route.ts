@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { getMyBracketMatch } from "@/lib/brackets";
+import { auth } from "@/lib/auth/auth";
+import { getMyBracketMatch } from "@/lib/competitive/brackets";
 
 export const dynamic = "force-dynamic";
 

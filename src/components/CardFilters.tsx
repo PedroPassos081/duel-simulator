@@ -25,8 +25,8 @@ import {
   type Ownership,
   type Range,
   type Sort,
-} from "@/lib/card-filters";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+} from "@/lib/cards/card-filters";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 const ATTRIBUTE_COLORS: Record<string, string> = {
   LIGHT: "text-yellow-200",

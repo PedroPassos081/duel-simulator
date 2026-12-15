@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock, Plus, Save, Trash2 } from "lucide-react";
 import { GoldIcon } from "@/components/theme/CurrencyIcons";
-import { MATCH_KIND_LABELS, type MatchKind, type MatchScoring } from "@/lib/match-scoring";
-import { brtDate, brtParts, formatBrt, monthRange, WEEKDAYS, type WeekSchedule } from "@/lib/brt";
+import { MATCH_KIND_LABELS, type MatchKind, type MatchScoring } from "@/lib/competitive/match-scoring";
+import { brtDate, brtParts, formatBrt, monthRange, WEEKDAYS, type WeekSchedule } from "@/lib/utils/brt";
 import { RewardEditor, RewardList, type Reward, type RewardOptions } from "./RewardEditor";
 
 const OUTCOMES = [

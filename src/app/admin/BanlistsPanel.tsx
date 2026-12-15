@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Megaphone, Plus, Search, Trash2, X } from "lucide-react";
-import { BAN_STATUS_INFO, type BanStatus } from "@/lib/banlist-shared";
+import { BAN_STATUS_INFO, type BanStatus } from "@/lib/cards/banlist-shared";
 
 interface BanlistRow {
   id: string;

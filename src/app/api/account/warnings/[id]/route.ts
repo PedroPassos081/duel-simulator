@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { acknowledgeWarning } from "@/lib/punishments";
+import { auth } from "@/lib/auth/auth";
+import { acknowledgeWarning } from "@/lib/admin/punishments";
 
 // O jogador confirma que leu a advertência ("Entendi")
 export async function POST(_req: Request, { params }: { params: { id: string } }) {

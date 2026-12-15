@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { POST_CONTENT_MAX, POST_SUMMARY_MAX, POST_TITLE_MAX } from "@/lib/news";
+import { POST_CONTENT_MAX, POST_SUMMARY_MAX, POST_TITLE_MAX } from "@/lib/admin/news";
 
 const optionalText = (max: number, message: string) =>
   z.string().trim().max(max, message).transform((v) => v || null).nullable().optional();

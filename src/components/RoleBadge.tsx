@@ -1,4 +1,4 @@
-import { ACCOUNT_ROLES, type AccountRole } from "@/lib/admin";
+import { ACCOUNT_ROLES, type AccountRole } from "@/lib/admin/admin";
 
 /** Etiqueta ADMIN ao lado do nome (jogadores comuns não têm etiqueta). */
 export function RoleBadge({ role }: { role?: string | null }) {

@@ -7,10 +7,10 @@ import { Check, Crown, Lock, Scroll, Sparkles, Timer, X } from "lucide-react";
 import { FoilCard } from "@/components/FoilCard";
 import { GoldIcon, CreditIcon } from "@/components/theme/CurrencyIcons";
 import { EyeOfHorus, MillenniumPouch, MillenniumPyramid } from "@/components/theme/EgyptIcons";
-import { nameEffectClass } from "@/lib/cosmetic-types";
+import { nameEffectClass } from "@/lib/cosmetics/cosmetic-types";
 import { CosmeticArtImage, PlaymatView, SleeveView } from "@/components/cosmetics/CosmeticArt";
-import { FINISHES, type Finish } from "@/lib/card-finish";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { FINISHES, type Finish } from "@/lib/cosmetics/card-finish";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 type Track = "free" | "premium";
 interface RewardTile {

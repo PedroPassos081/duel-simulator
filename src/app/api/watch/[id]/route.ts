@@ -1,6 +1,6 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { NextResponse } from "next/server";
-import { getSpectatorState } from "@/lib/spectate";
+import { getSpectatorState } from "@/lib/duel/spectate";
 
 export const dynamic = "force-dynamic";
 

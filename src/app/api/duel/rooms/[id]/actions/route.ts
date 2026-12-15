@@ -1,7 +1,7 @@
 import { withRoomLock } from "@/lib/duel/room-lock";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
 import {
   isDuelGameState,
@@ -22,8 +22,8 @@ import {
   performOcgSpellAction,
   type OcgStateEvent,
 } from "@/lib/duel/ocgcore-session";
-import { settleMatch } from "@/lib/match-results";
-import { onBracketGameFinished } from "@/lib/brackets";
+import { settleMatch } from "@/lib/competitive/match-results";
+import { onBracketGameFinished } from "@/lib/competitive/brackets";
 import { checkClockTimeout, syncClock, type ClockBonus } from "@/lib/duel/clock";
 
 const actionSchema = z.discriminatedUnion("type", [

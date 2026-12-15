@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { isVerificationCodeValid } from "@/lib/email-verification";
+import { isVerificationCodeValid } from "@/lib/auth/email-verification";
 import { prisma } from "@/lib/prisma";
-import { verificationSchema } from "@/lib/validation";
+import { verificationSchema } from "@/lib/utils/validation";
 
 const MAX_ATTEMPTS = 5;
 

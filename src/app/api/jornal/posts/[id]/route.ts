@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { deletePost, updatePost } from "@/lib/news";
-import { getViewer } from "@/lib/admin-server";
+import { deletePost, updatePost } from "@/lib/admin/news";
+import { getViewer } from "@/lib/admin/admin-server";
 import { postSchema } from "../schema";
 
 async function guard(id: string) {

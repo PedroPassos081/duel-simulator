@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { deleteSeason, SeasonError, updateSeason } from "@/lib/seasons";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { deleteSeason, SeasonError, updateSeason } from "@/lib/competitive/seasons";
 
 const seasonSchema = z.object({ name: z.string().trim().min(2).max(60), startsAt: z.coerce.date(), endsAt: z.coerce.date() });
 

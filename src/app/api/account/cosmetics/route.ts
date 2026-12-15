@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { EconomyError } from "@/lib/economy";
-import { equipCosmetic, isCosmeticType } from "@/lib/cosmetics";
-import { equipCosmeticSchema } from "@/lib/validation";
+import { auth } from "@/lib/auth/auth";
+import { EconomyError } from "@/lib/economy/economy";
+import { equipCosmetic, isCosmeticType } from "@/lib/cosmetics/cosmetics";
+import { equipCosmeticSchema } from "@/lib/utils/validation";
 
 export async function PUT(req: Request) {
   const session = await auth();

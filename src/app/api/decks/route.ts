@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { atomicWork, prisma } from "@/lib/prisma";
-import { BAN_STATUS_INFO, ROOM_BANLISTS, mostPermissiveCopies, type BanStatus } from "@/lib/banlist-shared";
-import { deckSaveSchema } from "@/lib/validation";
-import { validateDeck } from "@/lib/validate-deck";
-import { DeckAppearanceError, validateDeckAppearance } from "@/lib/deck-appearance";
+import { BAN_STATUS_INFO, ROOM_BANLISTS, mostPermissiveCopies, type BanStatus } from "@/lib/cards/banlist-shared";
+import { deckSaveSchema } from "@/lib/utils/validation";
+import { validateDeck } from "@/lib/cards/validate-deck";
+import { DeckAppearanceError, validateDeckAppearance } from "@/lib/cosmetics/deck-appearance";
 
 export async function GET() {
   const session = await auth();

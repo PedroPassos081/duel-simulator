@@ -2,10 +2,10 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma, atomicWork } from "../src/lib/prisma";
-import { grantCurrency, purchaseCard, purchaseCards } from "../src/lib/economy";
-import { grantDepositBonus, evolveCard } from "../src/lib/collection";
+import { grantCurrency, purchaseCard, purchaseCards } from "../src/lib/economy/economy";
+import { grantDepositBonus, evolveCard } from "../src/lib/economy/collection";
 import { withRoomLock } from "../src/lib/duel/room-lock";
-import { copySaleValue, quoteCardSale } from "../src/lib/card-sale-rules";
+import { copySaleValue, quoteCardSale } from "../src/lib/economy/card-sale-rules";
 const url = new URL(process.env.DATABASE_URL!);
 if (url.hostname !== "127.0.0.1" || !url.pathname.endsWith("_review"))
   throw new Error("Use a dedicated local *_review database.");
@@ -205,7 +205,7 @@ test("free prices never mint resale money and invalid quantities fail", () => {
     ),
   );
 });
-import { claimReward } from "../src/lib/battle-pass";
+import { claimReward } from "../src/lib/economy/battle-pass";
 import { spentMs, isDuelClock, clockNow } from "../src/lib/duel/clock";
 test("failed pass reward stays unclaimed and can be retried once", async () => {
   const id = await user();
@@ -280,8 +280,8 @@ test("clock rejects corrupt values and applies inactivity penalty only to acting
     { a: 150000, b: 210000 },
   );
 });
-import { settleMatch } from "../src/lib/match-results";
-import { createTournament } from "../src/lib/tournaments";
+import { settleMatch } from "../src/lib/competitive/match-results";
+import { createTournament } from "../src/lib/competitive/tournaments";
 test("failed match payout rolls back settlement and scoring, then retries once", async () => {
   const a = await user(2147483647),
     b = await user();

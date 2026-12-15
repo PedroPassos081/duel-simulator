@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { getShopPricing, setFinishPercents, setItemShop, setTierPrices } from "@/lib/site-settings";
-import { PRICE_TIERS } from "@/lib/card-prices";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { getShopPricing, setFinishPercents, setItemShop, setTierPrices } from "@/lib/admin/site-settings";
+import { PRICE_TIERS } from "@/lib/economy/card-prices";
 
 // Preços configuráveis da loja (só Admin)
 export async function GET() {

@@ -1,14 +1,14 @@
-import { closeFinishedPeriods } from "@/lib/ranking-closing";
-import { processDueReleases } from "@/lib/card-releases";
+import { closeFinishedPeriods } from "@/lib/competitive/ranking-closing";
+import { processDueReleases } from "@/lib/cards/card-releases";
 import Link from "next/link";
 import { MessageCircle, Newspaper, Pin, Plus } from "lucide-react";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { ArtBanner } from "@/components/theme/ArtBanner";
 import { GlassPanel } from "@/components/theme/PageBackdrop";
-import { ART } from "@/lib/card-art";
-import { getViewer } from "@/lib/admin-server";
-import { formatDate } from "@/lib/dates";
-import { POST_TYPES, isPostType, listPosts } from "@/lib/news";
+import { ART } from "@/lib/cards/card-art";
+import { getViewer } from "@/lib/admin/admin-server";
+import { formatDate } from "@/lib/utils/dates";
+import { POST_TYPES, isPostType, listPosts } from "@/lib/admin/news";
 
 export const dynamic = "force-dynamic";
 

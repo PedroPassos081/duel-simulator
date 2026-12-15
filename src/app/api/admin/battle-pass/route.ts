@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getAdmin } from "@/lib/admin-server";
-import { rewardSchema } from "@/lib/reward-schema";
-import { BattlePassError, createPass, getPassRewardsForAdmin, listPassCosmetics, listPasses, setCosmeticShop, setPassReward, updatePass } from "@/lib/battle-pass";
+import { getAdmin } from "@/lib/admin/admin-server";
+import { rewardSchema } from "@/lib/economy/reward-schema";
+import { BattlePassError, createPass, getPassRewardsForAdmin, listPassCosmetics, listPasses, setCosmeticShop, setPassReward, updatePass } from "@/lib/economy/battle-pass";
 
 // Aba Passe do Admin: temporadas do passe e o prêmio de cada nível
 export async function GET(req: Request) {

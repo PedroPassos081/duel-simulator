@@ -70,7 +70,7 @@ body {
 
 /* ===================== ESTILOS DE NICK (itens de personalização) =====================
    Cada classe .nick-<efeito> corresponde a um efeito de NAME_EFFECTS em
-   src/lib/cosmetic-types.ts. Para criar um efeito novo, adicione as duas coisas. */
+   src/lib/cosmetics/cosmetic-types.ts. Para criar um efeito novo, adicione as duas coisas. */
 
 .nick-effect {
   background-size: 200% auto;
@@ -178,7 +178,7 @@ body {
 
 /* ===================== CARTAS FOIL (raridades e bordas) =====================
    Camadas sobre a imagem da carta. Componente: src/components/FoilCard.tsx.
-   Raridades e itens: src/lib/card-finish.ts */
+   Raridades e itens: src/lib/cosmetics/card-finish.ts */
 
 .foil-wrap { perspective: 900px; }
 .foil-card {

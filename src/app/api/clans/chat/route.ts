@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { deleteClanMessage, getClanChat, MESSAGE_MAX_LENGTH, MessageError, postClanMessage } from "@/lib/messages";
+import { auth } from "@/lib/auth/auth";
+import { deleteClanMessage, getClanChat, MESSAGE_MAX_LENGTH, MessageError, postClanMessage } from "@/lib/utils/messages";
 
 async function userId() {
   const session = await auth();

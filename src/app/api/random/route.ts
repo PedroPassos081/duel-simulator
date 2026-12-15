@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { getRoomAvailability, processDueReleases } from "@/lib/card-releases";
-import { DUEL_ROOMS } from "@/lib/duel-rooms";
-import { countWaitingByRoom, getQueueStatus, validateDeckForRooms } from "@/lib/matchmaking";
+import { getRoomAvailability, processDueReleases } from "@/lib/cards/card-releases";
+import { DUEL_ROOMS } from "@/lib/duel/duel-rooms";
+import { countWaitingByRoom, getQueueStatus, validateDeckForRooms } from "@/lib/duel/matchmaking";
 
 // Dados da tela Random: salas, banlists, validade do deck equipado e fila.
 export async function GET() {

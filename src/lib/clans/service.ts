@@ -4,7 +4,7 @@ import {
   toAvatarProps,
   toPlayerNameProps,
   userAvatarSelect,
-} from "@/lib/avatar";
+} from "@/lib/cosmetics/avatar";
 import {
   APPROVAL_WINDOW_MS,
   CLAN_BONUS_RATE,

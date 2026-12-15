@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Crown, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { RewardEditor, type Reward, type RewardOptions } from "./RewardEditor";
-import { fromBrtInput, toBrtInput } from "@/lib/brt";
+import { fromBrtInput, toBrtInput } from "@/lib/utils/brt";
 
 interface PassRow {
   id: string;

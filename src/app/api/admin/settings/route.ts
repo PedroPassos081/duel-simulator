@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getViewer } from "@/lib/admin-server";
-import { cardSalePercentSchema } from "@/lib/validation";
-import { getCardSalePercent, setCardSalePercent } from "@/lib/site-settings";
+import { getViewer } from "@/lib/admin/admin-server";
+import { cardSalePercentSchema } from "@/lib/utils/validation";
+import { getCardSalePercent, setCardSalePercent } from "@/lib/admin/site-settings";
 
 /** Configurações do jogo (só Admin). */
 export async function GET() {

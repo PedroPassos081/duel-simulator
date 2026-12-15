@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { getThread, MessageError } from "@/lib/messages";
+import { auth } from "@/lib/auth/auth";
+import { getThread, MessageError } from "@/lib/utils/messages";
 
 // Conversa com um jogador (marca como lidas as mensagens dele)
 export async function GET(_req: Request, { params }: { params: { username: string } }) {

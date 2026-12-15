@@ -6,8 +6,8 @@ import { Check, Lock, Sparkles } from "lucide-react";
 import { CreditIcon } from "@/components/theme/CurrencyIcons";
 import { Avatar } from "@/components/Avatar";
 import { PlaymatView, SleeveView } from "@/components/cosmetics/CosmeticArt";
-import { nameEffectClass } from "@/lib/cosmetic-types";
-import { CREDIT_LABEL } from "@/lib/shop-rules";
+import { nameEffectClass } from "@/lib/cosmetics/cosmetic-types";
+import { CREDIT_LABEL } from "@/lib/economy/shop-rules";
 
 interface ShowcaseItem {
   id: string;

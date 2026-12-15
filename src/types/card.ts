@@ -14,7 +14,7 @@ export interface Card {
   ownedQuantity?: number;
   maxTotal?: number; // limite de cópias da loja (vem de /api/cards)
   // Melhor versão que o jogador tem (Rara, Secreta... + borda), vinda de /api/cards
-  bestVariant?: { finish: import("@/lib/card-finish").Finish; border: import("@/lib/card-finish").Border };
+  bestVariant?: { finish: import("@/lib/cosmetics/card-finish").Finish; border: import("@/lib/cosmetics/card-finish").Border };
 }
 
 export type DeckSection = "main" | "extra" | "side";
