@@ -158,6 +158,7 @@ model DeckCard {
 // ---------------- PARTIDAS (preparado para fase futura) ----------------
 
 model Match {
+  soloSince     DateTime?
   id            String    @id @default(cuid())
   createdAt     DateTime  @default(now())
   startedAt     DateTime?

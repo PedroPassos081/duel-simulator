@@ -1,3 +1,4 @@
+import { heartbeat } from "@/lib/duel/presence";
 import { resolveRound } from "@/lib/duel/rps";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -46,10 +47,18 @@ export async function GET(
   }
 
   const lastSeen = room.players.find(p => p.userId === userId)?.lastSeenAt;
-  if (room.status === "waiting" || (lastSeen && Date.now() - lastSeen.getTime() >= 15000)) {
+  if (room.status === "waiting") {
     await prisma.matchPlayer.updateMany({
       where: { matchId: room.id, userId }, data: { lastSeenAt: new Date() },
     });
+  }
+  if (["active", "rps", "choosing"].includes(room.status) && lastSeen &&
+      Date.now() - lastSeen.getTime() >= 5000) {
+    const status = await heartbeat(room.id, userId);
+    if (status !== room.status) {
+      room = await loadRoom();
+      if (!room) return NextResponse.json({ error: "Sala encerrada." }, { status: 404 });
+    }
   }
   if (room.status === "rps" && room.rpsDeadline &&
       (room.rpsDeadline.getTime() <= Date.now() ||
@@ -204,6 +213,11 @@ export async function GET(
   return NextResponse.json({
     id: room.id,
     status: room.status,
+    disconnected: opponentPlayer && Date.now() - opponentPlayer.lastSeenAt.getTime() >= 20000,
+    disconnectSeconds: opponentPlayer ? Math.max(0, Math.ceil((Math.max(
+      opponentPlayer.lastSeenAt.getTime(), room.soloSince?.getTime() ?? 0
+    ) + 180000 - Date.now()) / 1000)) : null,
+    myResult: room.players.find(p => p.userId === userId)?.result,
     currentTurn: room.currentTurn,
     currentPhase: room.currentPhase,
     meId: userId,

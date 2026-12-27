@@ -1,0 +1,104 @@
+.duel-inspector { display: contents }
+.duel-tools, .duel-close, .duel-dismiss, .mobile-detail { display: none }
+@media (min-width: 1025px) and (min-height: 651px) {
+  .hand-menu:not(:has(button:nth-child(2))) { display:none }
+}
+@media (max-width: 1024px), (max-height: 650px) {
+  .duel-shell { --panel-w: 0px !important; height:100dvh; touch-action:manipulation }
+  .duel-shell .duel-layout {
+    height:100%; --z:min(calc((100dvh - 16px) / 6.26), calc((100vw - 106px) / 8.7)) !important;
+    --hand:calc(var(--z) * .9);
+  }
+  .duel-layout .duel-stage { padding:0 }
+  .duel-tools {
+    display:flex; position:absolute; z-index:52; left:max(4px,env(safe-area-inset-left)); top:6px;
+    flex-direction:column; gap:8px; align-items:center; font-size:11px; color:#f0d384
+  }
+  .duel-tools button,.duel-close {
+    display:flex; align-items:center; justify-content:center; gap:6px; background:#141820;
+    border:1px solid #e5ba5060; color:#f1ce7b; border-radius:12px; min-height:40px; padding:6px 10px;
+  }
+  .duel-tools button { font-size:0; gap:0 }
+  .duel-tools span { display:none }
+  .duel-inspector { display:none }
+  .duel-inspector.is-open { display:flex; position:absolute; inset:0; z-index:85; --panel-w:min(88vw,370px) }
+  .duel-dismiss { display:block; position:absolute; inset:0; background:#000a }
+  .duel-close { position:absolute; left:var(--panel-w); top:6px; padding:5px; width:36px }
+  .duel-inspector aside { background:#0b0e16; overflow-y:auto }
+  .duel-inspector aside > div:nth-child(2) { min-height:min(480px,95dvh); overflow-y:auto }
+  .duel-inspector aside > div:nth-child(2) > div:last-child { min-height:88px }
+  .duel-overlay:not(.pointer-events-none) > div, .duel-gate > section { max-height:94dvh; overflow-y:auto }
+  .duel-shell .duel-gate { padding:8px }
+  .duel-gate > section { padding:16px }
+  .duel-gate h1,.duel-gate section > div { margin-top:8px }
+  .duel-gate .grid button { padding:12px 4px; font-size:14px; gap:6px }
+  .duel-side section p { font-size:10px; line-height:1 }
+  .duel-side section > div:last-child { height:2px }
+  .duel-side button span.uppercase { font-size:7px; letter-spacing:0 }
+  .duel-side .duel-stats { font-size:9px; gap:1px; padding:0 2px }
+  .duel-stats .text-amber-300 { display:none }
+  .duel-center > div:first-child > div { gap:3px; padding:3px }
+  .duel-center > div:last-child > div { padding:3px; line-height:1.1 }
+  .duel-center > div:last-child svg { display:none }
+  .duel-center > div:nth-child(2) button { min-width:30px; min-height:27px; padding:0 4px }
+  .duel-hand > div:has(.hand-menu) { z-index:60 }
+  .duel-hand .hand-menu {
+    position:fixed; bottom:calc(var(--hand) + 10px); left:50%; transform:translateX(-50%);
+    animation:none; flex-flow:row wrap; width:max-content; max-width:96vw; justify-content:center;
+  }
+  .hand-menu button { display:block; min-height:40px; padding:6px 10px; font-size:12px; font-weight:bold }
+  .mobile-detail { color:#f6cb68 }
+  .duel-side button[title^="Clique com"] { font-size:8px; padding:2px 0 }
+}
+@media (orientation:portrait) and (max-width:1024px) {
+  .duel-shell .duel-layout {
+    --z:min(18.5vw, calc((100dvh - 190px) / 7.6)) !important;
+    --hand:min(24vw, 13dvh); flex-direction:column; justify-content:center;
+    padding: max(44px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom));
+  }
+  .duel-tools { top:max(3px,env(safe-area-inset-top)); left:10px; right:12px; flex-direction:row; justify-content:space-between }
+  .duel-tools button { font-size:12px; gap:6px }
+  .duel-tools span { display:block; font-size:12px; font-weight:bold }
+  .duel-stage main { width:99vw; padding:0 4px }
+  .duel-stage .duel-side {
+    display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:center;
+    justify-items:center; row-gap:6px; padding:4px 0;
+  }
+  .duel-side > div:not(:nth-child(3)) { display:contents }
+  .duel-side > div:nth-child(3) { grid-column:1/-1; margin:0; gap:8px; width:100% }
+  .mine > div:nth-child(3) { grid-row:1 }
+  .rival > div:nth-child(3) { grid-row:2 }
+  .duel-side > div:nth-child(3) > div { justify-content:space-evenly; gap:0 }
+  .duel-side > div:not(:nth-child(3)) > div { --z:min(13.5vw,8dvh) }
+  .duel-side section { width:100%; padding:3px 0; align-self:center }
+  .duel-side section > div:first-child { display:none }
+  .duel-side section p { font-size:11px }
+  .duel-side section p:first-of-type { font-size:9px }
+  .duel-stage .duel-center { height:58px; justify-content:center; padding-bottom:16px }
+  .duel-center > div:first-child { display:none }
+  .duel-center > div:nth-child(2) { width:auto; margin:0 }
+  .duel-center > div:nth-child(2) button { min-height:32px; min-width:clamp(36px,12vw,66px); font-size:12px }
+  .duel-center > div:last-child { position:absolute; bottom:0; margin:0; width:100% }
+  .duel-center > div:last-child > div { flex-direction:row; font-size:11px; padding:1px 5px }
+  .duel-backs { height:calc(var(--z) * .59) }
+  .duel-stage .duel-hand {
+    height:calc(var(--hand) + 12px); overflow-x:auto; overflow-y:hidden; padding:7px 6px 0;
+    justify-content:safe center; gap:5px; scrollbar-width:none;
+  }
+  .duel-stage .duel-hand > div { margin:0 !important; height:var(--hand); width:calc(var(--hand) * .69) }
+  .duel-hand > div > div:not(.hand-menu) { transform:none !important }
+  .duel-hand button { transform:none !important }
+  .duel-hand .hand-menu { bottom:calc(var(--hand) + 26px + max(0px,(100dvh - 840px) / 4)) }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .duel-gate .grid button svg { width:24px; height:24px }
+  .duel-gate > section { padding:10px }
+  .duel-center > div:first-child span.uppercase { display:none }
+  .duel-center > div:nth-child(2) button { min-width:calc(var(--z) * .61); min-height:calc(var(--z) * .45) }
+  .duel-center > div:last-child > div { font-size:9px }
+  .duel-side section p:first-of-type { display:none }
+  .duel-side section { padding:2px 0 }
+  .duel-side button span.uppercase { font-size:6px }
+  .duel-side .duel-stats { font-size:8px }
+  .duel-overlay:not(.pointer-events-none) > div { padding:12px }
+}

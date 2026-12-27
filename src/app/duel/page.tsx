@@ -34,10 +34,13 @@ export default function DuelPage() {
   const [deck, setDeck] = useState<EquippedDeck>();
   const [engine, setEngine] = useState<EngineStatus>();
   const [loading, setLoading] = useState(true);
+  const [resumeId, setResumeId] = useState<string>();
   const [matching, setMatching] = useState(false);
   const [matchError, setMatchError] = useState<string>();
 
   useEffect(() => {
+    fetch("/api/duel/rooms", { cache: "no-store" })
+      .then(r => r.json()).then(data => setResumeId(data.roomId)).catch(() => {});
     Promise.all([
       fetch("/api/decks").then((response) => response.json()),
       fetch("/api/duel/engine/status").then((response) => response.json()),
@@ -77,6 +80,11 @@ export default function DuelPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 py-6">
+      {resumeId && (
+        <Link href={`/duel/play?room=${resumeId}`} className="flex items-center justify-center gap-3 rounded-xl bg-edison-gold p-4 font-black text-black">
+          <CirclePlay className="h-6 w-6" /> Reconectar ao duelo
+        </Link>
+      )}
       <section className="relative overflow-hidden rounded-3xl border border-edison-border bg-edison-panel px-6 py-10 text-center shadow-2xl sm:px-12">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(234,179,8,0.15),transparent_45%)]" />
         <div className="relative mx-auto max-w-2xl">

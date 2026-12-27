@@ -1,3 +1,4 @@
+import { resumableRoom } from "@/lib/duel/presence";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -6,12 +7,23 @@ import { validateDeck } from "@/lib/validate-deck";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET() {
+  const userId = (await auth())?.user?.id;
+  if (!userId) return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  return NextResponse.json({ roomId: await resumableRoom(userId) }, {
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
 export async function POST() {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
+
+  const existing = await resumableRoom(userId);
+  if (existing) return NextResponse.json({ roomId: existing });
 
   const deck = await prisma.deck.findFirst({
     where: { userId, isEquipped: true },

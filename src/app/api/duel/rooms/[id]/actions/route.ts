@@ -1,3 +1,4 @@
+import { heartbeat } from "@/lib/duel/presence";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -401,6 +402,9 @@ async function handleAction(request: Request, params: { id: string }) {
     return NextResponse.json({ error: "Ação inválida." }, { status: 400 });
   }
 
+  if (await heartbeat(params.id, userId) !== "active") {
+    return NextResponse.json({ error: "A sala mudou. Atualize a partida." }, { status: 409 });
+  }
   const room = await prisma.match.findFirst({
     where: { id: params.id, status: "active", players: { some: { userId } } },
     include: { players: true },

@@ -1,3 +1,4 @@
+import { heartbeat } from "@/lib/duel/presence";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -22,6 +23,9 @@ export async function POST(
     return NextResponse.json({ error: "Escolha inválida." }, { status: 400 });
   }
 
+  if (await heartbeat(params.id, userId) !== "rps") {
+    return NextResponse.json({ error: "A sala mudou. Atualize a partida." }, { status: 409 });
+  }
   const result = await resolveRound(params.id, userId, parsed.data.round, parsed.data.choice);
   if (!result) {
     return NextResponse.json(

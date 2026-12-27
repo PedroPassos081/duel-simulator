@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import "./mobile.css";
 import {
   useEffect,
   useMemo,
@@ -40,7 +41,10 @@ type EquippedDeck = {
 
 type RoomState = {
   id: string;
-  status: "waiting" | "rps" | "choosing" | "active" | "finished";
+  status: "waiting" | "rps" | "choosing" | "active" | "finished" | "cancelled";
+  disconnected?: boolean;
+  disconnectSeconds?: number;
+  myResult?: string;
   meId: string;
   rpsRound: number;
   rpsDeadline?: string | null;
@@ -235,7 +239,7 @@ const UI_TEXT = "text-[length:clamp(10px,calc(var(--z)*0.085),13px)]";
 // Popups do duelo (chains, decisões de efeito etc.) ficam centralizados no
 // tabuleiro: ocupam só a área à direita do painel lateral (--panel-w), onde o
 // tabuleiro também é centralizado.
-const BOARD_OVERLAY = "absolute inset-y-0 right-0 left-[var(--panel-w)]";
+const BOARD_OVERLAY = "duel-overlay absolute inset-y-0 right-0 left-[var(--panel-w)]";
 
 function lastCard(cards?: Card[]) {
   return cards?.[cards.length - 1];
@@ -520,7 +524,7 @@ function ZoneRow({
             </div>
             {showStats && (
               <span
-                className={`pointer-events-none absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-[3px] whitespace-nowrap rounded-full border border-white/15 bg-[#07090d]/90 px-1.5 font-mono text-[length:clamp(9px,calc(var(--z)*0.078),12px)] font-bold leading-[1.55] shadow-lg ${statsPosition}`}
+                className={`duel-stats pointer-events-none absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-[3px] whitespace-nowrap rounded-full border border-white/15 bg-[#07090d]/90 px-1.5 font-mono text-[length:clamp(9px,calc(var(--z)*0.078),12px)] font-bold leading-[1.55] shadow-lg ${statsPosition}`}
               >
                 {card.level !== null && (
                   <span className="mr-0.5 text-amber-300">
@@ -1202,8 +1206,10 @@ function PreDuelGate({
   useEffect(() => {
     let active = true;
     let timer: number;
-    const controller = new AbortController();
+    let controller: AbortController;
     async function refresh() {
+      controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 12000);
       try {
         const response = await fetch(
           `/api/duel/rooms/${roomId}?time=${Date.now()}`,
@@ -1215,7 +1221,9 @@ function PreDuelGate({
         );
         if (response.ok && active) {
           const nextRoom: RoomState = await response.json();
+          if (!active) return;
           setRoom(nextRoom);
+          if (["finished", "cancelled"].includes(nextRoom.status)) active = false;
           onGameState(nextRoom.game);
           setSyncError(false);
         } else if (active) {
@@ -1224,6 +1232,7 @@ function PreDuelGate({
       } catch {
         if (active) setSyncError(true);
       } finally {
+        window.clearTimeout(timeout);
         if (active) timer = window.setTimeout(refresh, 700);
       }
     }
@@ -1252,7 +1261,22 @@ function PreDuelGate({
 
   useEffect(() => setSubmitError(""), [room?.rpsRound, room?.status]);
 
-  if (room?.status === "active" || room?.status === "finished") return null;
+  if (room?.status === "cancelled" || (room?.status === "finished" && !room.game)) {
+    return <div className="absolute inset-0 z-[130] grid place-items-center bg-[#080b12]/95 p-5 text-center">
+      <div>
+        <h2 className="text-xl font-black text-edison-gold">{room.status === "cancelled" ? "Duelo cancelado" : room.myResult === "win" ? "Vitória por desconexão" : "Derrota por desconexão"}</h2>
+        <p className="mt-2 text-sm text-white/70">{room.status === "cancelled" ? "A sala foi encerrada sem vencedor." : "O prazo de reconexão terminou."}</p>
+        <a href="/duel" className="mt-5 inline-block rounded-xl bg-edison-gold px-5 py-3 font-bold text-black">Voltar à arena</a>
+      </div>
+    </div>;
+  }
+  if (room?.status === "finished") return null;
+  const seconds = room?.disconnectSeconds ?? 0;
+  const notice = syncError ? "Reconectando à sala…" : room?.disconnected
+    ? `Oponente desconectado · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : null;
+  if (room?.status === "active") return notice ? (
+    <div role="status" className="pointer-events-none absolute inset-x-0 top-1 z-[125] mx-auto w-fit rounded-full border border-amber-400/40 bg-black/95 px-3 py-1 text-xs text-amber-200">{notice}</div>
+  ) : null;
   const me = room?.players.find((player) => player.id === room.meId);
   const winner = room?.rpsWinnerId === room?.meId;
 
@@ -1289,7 +1313,7 @@ function PreDuelGate({
   }
 
   return (
-    <div className="absolute inset-0 z-[100] flex items-center justify-center bg-[#080b12]/95 p-6 backdrop-blur-lg">
+    <div className="duel-gate absolute inset-0 z-[100] flex items-center justify-center bg-[#080b12]/95 p-6 backdrop-blur-lg">
       <section className="w-full max-w-xl rounded-3xl border border-edison-gold/25 bg-[#15131b] p-8 text-center shadow-2xl">
         {!room || room.status === "waiting" ? (
           <>
@@ -1338,11 +1362,7 @@ function PreDuelGate({
                 </button>
               ))}
             </div>
-            {syncError && (
-              <p className="mt-4 text-xs text-red-300">
-                Reconectando à sala...
-              </p>
-            )}
+
           </>
         ) : winner ? (
           <>
@@ -1369,6 +1389,7 @@ function PreDuelGate({
             </p>
           </>
         )}
+        {notice && <p className="mt-3 text-xs text-amber-200">{notice}</p>}
         {submitError && <p role="alert" className="mt-4 text-sm text-red-300">{submitError}</p>}
       </section>
     </div>
@@ -1380,6 +1401,12 @@ export default function DuelPlayPage() {
   const [deck, setDeck] = useState<EquippedDeck>();
   const [loading, setLoading] = useState(true);
   const [selectedCard, setSelectedCard] = useState<Card>();
+  const [drawer, setDrawer] = useState(false);
+  function inspectCard(card: Card) {
+    setSelectedCard(card);
+    setSelectedHandIndex(undefined);
+    setDrawer(window.matchMedia("(max-width: 1024px), (max-height: 650px)").matches);
+  }
   const [playerDeckCount, setPlayerDeckCount] = useState(0);
   const [opponentDeckCount, setOpponentDeckCount] = useState(35);
   const [gameState, setGameState] = useState<RoomGameState | null>();
@@ -1398,6 +1425,8 @@ export default function DuelPlayPage() {
   const [chainSecondsLeft, setChainSecondsLeft] = useState(20);
   const surrenderDialog = useRef<HTMLDialogElement>(null);
   const [resultHidden, setResultHidden] = useState(false);
+
+  useEffect(() => { if (gameState?.winnerId) setDrawer(false); }, [gameState?.winnerId]);
 
   useEffect(() => {
     setRoomId(new URLSearchParams(window.location.search).get("room") ?? undefined);
@@ -1710,7 +1739,7 @@ export default function DuelPlayPage() {
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-[#07080c] font-sans text-white"
+      className="duel-shell fixed inset-0 z-50 overflow-hidden bg-[#07080c] font-sans text-white"
       style={{ "--panel-w": "clamp(260px, 22vw, 420px)" } as CSSProperties}
       onContextMenu={(event) => {
         if (!canCancelPendingAction) return;
@@ -2412,7 +2441,7 @@ export default function DuelPlayPage() {
       )}
 
       <div
-        className="relative z-10 flex h-screen w-full overflow-hidden"
+        className="duel-layout relative z-10 flex h-screen w-full overflow-hidden"
         style={
           {
             // Altura do tabuleiro = 6.26 zonas; largura = 8.7 zonas.
@@ -2420,9 +2449,19 @@ export default function DuelPlayPage() {
           } as CSSProperties
         }
       >
-        <CardInspector card={selectedCard} />
+        <div className="duel-tools">
+          <button type="button" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+            <Layers className="h-4 w-4" /> Carta e opções
+          </button>
+          <span>{gameState?.isYourTurn ? "Sua vez" : "Oponente"} · T{gameState?.currentTurn ?? 1}</span>
+        </div>
+        <div className={drawer ? "duel-inspector is-open" : "duel-inspector"}>
+          <button className="duel-dismiss" aria-label="Voltar ao tabuleiro" onClick={() => setDrawer(false)} />
+          <CardInspector card={selectedCard} />
+          <button className="duel-close" aria-label="Fechar painel" onClick={() => setDrawer(false)}><X size={20} /></button>
+        </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-center px-4">
+        <div className="duel-stage flex min-w-0 flex-1 items-center justify-center px-4">
           <main className="relative shrink-0 rounded-2xl border border-edison-gold/35 px-[calc(var(--z)*0.18)] shadow-[0_0_0_1px_rgba(0,0,0,0.7),0_24px_70px_rgba(0,0,0,0.75)]">
             {/* Playmats: vermelho para o oponente, azul para nós (cores do logo). */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
@@ -2449,7 +2488,7 @@ export default function DuelPlayPage() {
             ))}
 
             {/* Mão do oponente */}
-            <div className="relative flex h-[calc(var(--z)*0.58)] items-start justify-center pt-[calc(var(--z)*0.03)]">
+            <div className="duel-backs relative flex h-[calc(var(--z)*0.58)] items-start justify-center pt-[calc(var(--z)*0.03)]">
               {Array.from(
                 { length: opponentHandCount },
                 (_, index) => (
@@ -2469,7 +2508,7 @@ export default function DuelPlayPage() {
             </div>
 
             {/* Lado do oponente (espelhado) */}
-            <div className="relative flex">
+            <div className="duel-side rival relative flex">
               <div className="flex flex-col gap-[calc(var(--z)*0.08)]">
                 <div className={ZONE_SIZE} />
                 <SidePile
@@ -2477,7 +2516,7 @@ export default function DuelPlayPage() {
                   label="Banidas"
                   count={gameState?.opponentBanished.length ?? 0}
                   topCard={lastCard(gameState?.opponentBanished)}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   icon={<Ban className="h-4 w-4" />}
                 />
               </div>
@@ -2494,7 +2533,7 @@ export default function DuelPlayPage() {
                   label="Cemitério"
                   count={gameState?.opponentGraveyard.length ?? 0}
                   topCard={lastCard(gameState?.opponentGraveyard)}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   icon={<Skull className="h-4 w-4" />}
                 />
               </div>
@@ -2508,7 +2547,7 @@ export default function DuelPlayPage() {
                   opponent
                   kind="monster"
                   cards={gameState?.opponentMonsters}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   targetableZones={battleTargetDecision?.candidates
                     .filter((candidate) => candidate.location === 4)
                     .map((candidate) => candidate.sequence)}
@@ -2526,7 +2565,7 @@ export default function DuelPlayPage() {
                 <FieldZone
                   opponent
                   fieldCard={opponentFieldSpell}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                 />
               </div>
               <div className="ml-[calc(var(--z)*0.12)] flex w-[calc(var(--z)*0.71)] flex-col">
@@ -2540,7 +2579,7 @@ export default function DuelPlayPage() {
             </div>
 
             {/* Linha central: turno, fases e status do duelo. */}
-            <div className="relative z-30 flex h-[calc(var(--z)*0.5)] items-center">
+            <div className="duel-center relative z-30 flex h-[calc(var(--z)*0.5)] items-center">
               <div className="flex w-[calc(var(--z)*1.54)] justify-center">
                 <TurnBadge
                   turn={gameState?.currentTurn ?? 1}
@@ -2587,7 +2626,7 @@ export default function DuelPlayPage() {
             </div>
 
             {/* Nosso lado */}
-            <div className="relative flex">
+            <div className="duel-side mine relative flex">
               <div className="flex w-[calc(var(--z)*0.71)] flex-col justify-end">
                 <DuelistHud
                   lifePoints={gameState?.ownLifePoints}
@@ -2599,7 +2638,7 @@ export default function DuelPlayPage() {
                 <FieldZone
                   fieldCard={ownFieldSpell}
                   selectable={inlinePlaceDecision?.kind === "field"}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   onZoneSelect={() =>
                     inlinePlaceDecision?.kind === "field"
                       ? chooseInlineDecisionZone(5)
@@ -2628,7 +2667,7 @@ export default function DuelPlayPage() {
                 <ZoneRow
                   kind="monster"
                   cards={fieldMonsters}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   attackableZones={gameState?.attackableMonsters.map(
                     (attacker) => attacker.zone
                   )}
@@ -2651,7 +2690,7 @@ export default function DuelPlayPage() {
                 <ZoneRow
                   kind="spell"
                   cards={fieldSpellTraps}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   selectable={inlinePlaceDecision?.kind === "spell"}
                   selectableZones={
                     inlinePlaceDecision?.kind === "spell"
@@ -2670,7 +2709,7 @@ export default function DuelPlayPage() {
                   label="Cemitério"
                   count={gameState?.ownGraveyard.length ?? 0}
                   topCard={lastCard(gameState?.ownGraveyard)}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   icon={<Skull className="h-4 w-4" />}
                 />
                 <SidePile
@@ -2688,7 +2727,7 @@ export default function DuelPlayPage() {
                   label="Banidas"
                   count={gameState?.ownBanished.length ?? 0}
                   topCard={lastCard(gameState?.ownBanished)}
-                  onSelect={setSelectedCard}
+                  onSelect={inspectCard}
                   icon={<Ban className="h-4 w-4" />}
                 />
                 <div className={`flex items-center justify-center ${ZONE_SIZE}`}>
@@ -2708,7 +2747,7 @@ export default function DuelPlayPage() {
             </div>
 
             {/* Nossa mão */}
-            <div className="relative z-40 flex h-[calc(var(--z)*1.02)] items-start justify-center pt-[calc(var(--z)*0.04)]">
+            <div className="duel-hand relative z-40 flex h-[calc(var(--z)*1.02)] items-start justify-center pt-[calc(var(--z)*0.04)]">
               {loading &&
                 Array.from({ length: 5 }, (_, index) => (
                   <div
@@ -2732,9 +2771,9 @@ export default function DuelPlayPage() {
                     }}
                     className="relative h-[calc(var(--z)*0.9)] w-[calc(var(--z)*0.64)] shrink-0 hover:z-20"
                   >
-                    {selectedHandIndex === index &&
-                      selectedActions.length > 0 && (
-                        <div className="absolute bottom-[calc(100%+14px)] left-1/2 z-50 flex -translate-x-1/2 flex-col gap-1 rounded-lg border border-edison-gold/40 bg-[#0a0c11]/95 p-1.5 shadow-2xl backdrop-blur animate-modal-pop">
+                    {selectedHandIndex === index && (
+                        <div className="hand-menu absolute bottom-[calc(100%+14px)] left-1/2 z-50 flex -translate-x-1/2 flex-col gap-1 rounded-lg border border-edison-gold/40 bg-[#0a0c11]/95 p-1.5 shadow-2xl backdrop-blur animate-modal-pop">
+                          <button type="button" className="mobile-detail" onClick={() => inspectCard(card)}>Ver carta</button>
                           {selectedActions.map((action) => (
                             <button
                               key={action}

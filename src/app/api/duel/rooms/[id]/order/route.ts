@@ -1,3 +1,4 @@
+import { heartbeat } from "@/lib/duel/presence";
 import { NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
@@ -31,6 +32,9 @@ export async function POST(
     return NextResponse.json({ error: "Ordem inválida." }, { status: 400 });
   }
 
+  if (await heartbeat(params.id, userId) !== "choosing") {
+    return NextResponse.json({ error: "A sala mudou. Atualize a partida." }, { status: 409 });
+  }
   const room = await prisma.match.findFirst({
     where: { id: params.id, status: "choosing", rpsWinnerId: userId },
     include: { players: true },

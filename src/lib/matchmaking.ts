@@ -15,9 +15,6 @@ const MATCHMAKING_LOCK_KEY = 7_355_608;
 // prazo que o lobby usa quando o segundo jogador chega) e segue em /duel/play.
 const RPS_WINDOW_MS = 15_000;
 const ACTIVE_MATCH_STATUSES = ["rps", "choosing", "active"];
-// Uma partida só "prende" o jogador enquanto ele está na tela do duelo (ela
-// atualiza lastSeenAt a cada consulta). Partida abandonada não bloqueia a fila.
-const ACTIVE_MATCH_SEEN_MS = 2 * 60_000;
 
 export class MatchmakingError extends Error {
   constructor(message: string, public issuesByRoom?: Record<string, DeckIssue[]>) {
@@ -79,7 +76,6 @@ async function findActiveMatchId(userId: string, client: Prisma.TransactionClien
   const player = await client.matchPlayer.findFirst({
     where: {
       userId,
-      lastSeenAt: { gte: new Date(Date.now() - ACTIVE_MATCH_SEEN_MS) },
       match: { status: { in: ACTIVE_MATCH_STATUSES }, finishedAt: null },
     },
     select: { matchId: true },
