@@ -24,6 +24,7 @@ import {
 } from "@/lib/duel/ocgcore-session";
 
 const actionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("surrender") }),
   z.object({ type: z.literal("next_phase") }),
   z.object({
     type: z.literal("select_phase"),
@@ -346,6 +347,15 @@ async function persistDuelState(
     return;
   }
 
+  await finishDuel(matchId, state, where);
+}
+
+async function finishDuel(
+  matchId: string,
+  state: DuelGameState,
+  where: { id: string; status: string; engineState?: { equals: DuelGameState } }
+) {
+  if (!state.winnerId) throw new Error("Vencedor ausente.");
   await prisma.$transaction([
     prisma.match.update({
       where,
@@ -397,6 +407,22 @@ async function handleAction(request: Request, params: { id: string }) {
   });
   if (!room || !isDuelGameState(room.engineState)) {
     return NextResponse.json({ error: "Duelo indisponível." }, { status: 409 });
+  }
+
+  // Surrender is allowed on either turn, even when the engine cannot resume.
+  if (parsed.data.type === "surrender") {
+    const opponent = room.players.find(player => player.userId !== userId);
+    if (!opponent || room.players.length !== 2 || room.engineState.winnerId) {
+      return NextResponse.json({ error: "Duelo indisponível." }, { status: 409 });
+    }
+    const finalState = { ...room.engineState, winnerId: opponent.userId, surrenderedBy: userId };
+    delete finalState.chain;
+    delete finalState.pendingChainSource;
+    delete finalState.ocgReplay;
+    await finishDuel(room.id, finalState, {
+      id: room.id, status: "active", engineState: { equals: room.engineState },
+    });
+    return NextResponse.json({ ok: true });
   }
 
   const original = room.engineState;

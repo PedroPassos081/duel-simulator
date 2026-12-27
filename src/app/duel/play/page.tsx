@@ -14,6 +14,7 @@ import {
   Bot,
   Bug,
   Eye,
+  Flag,
   Layers,
   Loader2,
   Circle,
@@ -292,6 +293,7 @@ function SidePile({
   faceDown = false,
   opponent = false,
   onSelect,
+  onDeckClick,
   overlay,
   icon,
 }: {
@@ -301,10 +303,11 @@ function SidePile({
   faceDown?: boolean;
   opponent?: boolean;
   onSelect?: (card: Card) => void;
+  onDeckClick?: () => void;
   overlay?: ReactNode;
   icon?: ReactNode;
 }) {
-  const clickable = !faceDown && Boolean(topCard) && Boolean(onSelect);
+  const clickable = Boolean(onDeckClick) || (!faceDown && Boolean(topCard) && Boolean(onSelect));
   const filled = faceDown ? count > 0 : Boolean(topCard);
   return (
     <div className={`relative shrink-0 ${ZONE_SIZE}`}>
@@ -312,8 +315,10 @@ function SidePile({
       <button
         type="button"
         disabled={!clickable}
-        onClick={() => topCard && onSelect?.(topCard)}
-        title={label}
+        onClick={onDeckClick ?? (() => topCard && onSelect?.(topCard))}
+        aria-haspopup={onDeckClick ? "dialog" : undefined}
+        aria-label={onDeckClick ? "Meu deck — opções do duelo" : undefined}
+        title={onDeckClick ? "Meu deck — opções do duelo" : label}
         className={`relative h-full w-full overflow-hidden transition ${
           filled
             ? "rounded-[4px] shadow-[0_6px_14px_rgba(0,0,0,0.6)] ring-1 ring-black/60"
@@ -1391,6 +1396,7 @@ export default function DuelPlayPage() {
   const [selectedDecisionIndices, setSelectedDecisionIndices] = useState<number[]>([]);
   const [specialSummonOpen, setSpecialSummonOpen] = useState(false);
   const [chainSecondsLeft, setChainSecondsLeft] = useState(20);
+  const surrenderDialog = useRef<HTMLDialogElement>(null);
   const [resultHidden, setResultHidden] = useState(false);
 
   useEffect(() => {
@@ -1531,7 +1537,7 @@ export default function DuelPlayPage() {
 
   async function sendAction(
     action:
-      | { type: "next_phase" | "end_turn" }
+      | { type: "next_phase" | "end_turn" | "surrender" }
       | {
           type: "select_phase";
           phase: "standby" | "main1" | "battle" | "main2";
@@ -1575,6 +1581,8 @@ export default function DuelPlayPage() {
         setPendingPlacement(undefined);
         setSpecialSummonOpen(false);
       }
+    } catch {
+      setActionError("Não foi possível confirmar a ação. Confira o estado da partida.");
     } finally {
       actingRef.current = false;
       setActing(false);
@@ -2350,6 +2358,32 @@ export default function DuelPlayPage() {
         </div>
       )}
 
+      {gameState && !gameState.winnerId && (
+        <dialog
+          ref={surrenderDialog}
+          aria-labelledby="surrender-title"
+          aria-describedby="surrender-description"
+          className="m-auto w-[min(90vw,24rem)] rounded-2xl border border-edison-gold/30 bg-[#10121b] p-6 text-center text-white shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        >
+          <Flag aria-hidden="true" className="mx-auto h-7 w-7 text-edison-gold" />
+          <h2 id="surrender-title" className="mt-4 text-xl font-black">Desistir do duelo?</h2>
+          <p id="surrender-description" className="mt-2 text-sm text-white/70">
+            A partida vai terminar e a vitória ficará com seu oponente.
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => surrenderDialog.current?.close()}
+              className="rounded-xl border border-white/20 py-3 text-sm font-bold hover:bg-white/10">
+              Continuar
+            </button>
+            <button type="button" disabled={acting} onClick={() => {
+              surrenderDialog.current?.close();
+              void sendAction({ type: "surrender" });
+            }} className="rounded-xl bg-red-700 py-3 text-sm font-bold hover:bg-red-600 disabled:opacity-50">
+              Desistir
+            </button>
+          </div>
+        </dialog>
+      )}
       {gameState?.winnerId && !resultHidden && (
         <DuelResultScreen
           youWon={Boolean(gameState.youWon)}
@@ -2642,6 +2676,9 @@ export default function DuelPlayPage() {
                 <SidePile
                   label="Deck"
                   count={playerDeckCount}
+                  onDeckClick={roomId && gameState && !gameState.winnerId
+                    ? () => surrenderDialog.current?.showModal()
+                    : undefined}
                   faceDown
                   icon={<Layers className="h-4 w-4" />}
                 />
