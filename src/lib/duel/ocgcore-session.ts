@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import "server-only";
 
 import { randomBytes } from "node:crypto";
@@ -63,6 +64,7 @@ const MESSAGE_RECOVER = 92;
 const MESSAGE_LP_UPDATE = 94;
 
 type OcgSession = {
+  replay: Replay;
   handle: unknown;
   players: [string, string];
   status: "waiting" | "ended";
@@ -187,15 +189,37 @@ export type OcgPendingDecision =
       }>;
     };
 
-declare global {
-  // eslint-disable-next-line no-var
-  var ocgDuelSessions: Map<string, OcgSession> | undefined;
+type Replay = {
+  firstPlayerId: string;
+  secondPlayerId: string;
+  decks: Record<string, { main: number[]; extra: number[] }>;
+  seed: string;
+  responses: Record<string, unknown>[];
+  selectingBattleTarget: boolean;
+};
+
+const context = new AsyncLocalStorage<Map<string, OcgSession>>();
+function sessions() {
+  const store = context.getStore();
+  if (!store) throw Error("Contexto de duelo ausente.");
+  return store;
 }
 
-const sessions = (globalThis.ocgDuelSessions ??= new Map());
+// Each request owns its WASM handle, including concurrent requests for the same room.
+export function withDuelSession<T>(run: () => Promise<T>) {
+  return context.run(new Map(), async () => {
+    try { return await run(); }
+    finally {
+      for (const session of sessions().values()) {
+        (await loadOcgCore()).destroyDuel(session.handle);
+      }
+      sessions().clear();
+    }
+  });
+}
 
-function createSeed(): [bigint, bigint, bigint, bigint] {
-  const bytes = randomBytes(32);
+function createSeed(seed: string): [bigint, bigint, bigint, bigint] {
+  const bytes = Buffer.from(seed, "hex");
   return [0, 8, 16, 24].map((offset) =>
     bytes.readBigUInt64LE(offset)
   ) as [bigint, bigint, bigint, bigint];
@@ -262,7 +286,7 @@ async function processUntilDecision(
             session.players[Number(pending.player)] !==
               preserveOptionalChainForUserId))
       ) {
-        core.duelSetResponse(session.handle, {
+        sendResponse(core, session, {
           type: RESPONSE_SELECT_CHAIN,
           index: null,
         });
@@ -406,15 +430,22 @@ function stateEventsSince(session: OcgSession, start: number): OcgStateEvent[] {
   return events;
 }
 
+function sendResponse(core: Awaited<ReturnType<typeof loadOcgCore>>, session: OcgSession, response: Record<string, unknown>) {
+  core.duelSetResponse(session.handle, response);
+  session.replay.responses.push(response);
+}
+
 export async function createOcgDuelSession(input: {
   matchId: string;
+  seed?: string;
   firstPlayerId: string;
   secondPlayerId: string;
   decks: Record<string, { main: number[]; extra: number[] }>;
 }) {
-  const existing = sessions.get(input.matchId);
+  const existing = sessions().get(input.matchId);
   if (existing) return getOcgDuelSessionSnapshot(input.matchId);
 
+  const seed = input.seed ?? randomBytes(32).toString("hex");
   const allCodes = [
     ...input.decks[input.firstPlayerId].main,
     ...input.decks[input.firstPlayerId].extra,
@@ -428,7 +459,7 @@ export async function createOcgDuelSession(input: {
     // O servidor já embaralha os decks com uma fonte segura. Desabilitar o
     // segundo embaralhamento do core mantém a mão visual e a mão real iguais.
     flags: MODE_MR5 | PSEUDO_SHUFFLE,
-    seed: createSeed(),
+    seed: createSeed(seed),
     team1: {
       startingLP: 8_000,
       startingDrawCount: 5,
@@ -458,6 +489,10 @@ export async function createOcgDuelSession(input: {
   }
 
   const session: OcgSession = {
+    replay: {
+      firstPlayerId: input.firstPlayerId, secondPlayerId: input.secondPlayerId,
+      decks: input.decks, seed, responses: [], selectingBattleTarget: false,
+    },
     handle,
     players: [input.firstPlayerId, input.secondPlayerId],
     status: "waiting",
@@ -496,19 +531,20 @@ export async function createOcgDuelSession(input: {
       }
     }
 
-    sessions.set(input.matchId, session);
+    sessions().set(input.matchId, session);
     await core.startDuel(handle);
     await processUntilDecision(core, session);
+    session.replay.responses = []; // Initial auto-passes repeat on creation.
     return getOcgDuelSessionSnapshot(input.matchId);
   } catch (error) {
-    sessions.delete(input.matchId);
+    sessions().delete(input.matchId);
     core.destroyDuel(handle);
     throw error;
   }
 }
 
 export function getOcgLegalActions(matchId: string, userId: string) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   if (!session) return null;
   const pending = getPendingMessage(session);
   if (!pending || session.players[Number(pending.player)] !== userId) {
@@ -544,7 +580,7 @@ export function getOcgLegalActions(matchId: string, userId: string) {
 }
 
 export function getOcgAttackableMonsters(matchId: string, userId: string) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   const pending = session ? getPendingMessage(session) : null;
   if (
     !session ||
@@ -684,7 +720,7 @@ export function getOcgPendingDecision(
   matchId: string,
   userId: string
 ): OcgPendingDecision | null {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   const pending = session ? getPendingMessage(session) : null;
   if (!session || !pending || session.players[Number(pending.player)] !== userId) {
     return null;
@@ -821,7 +857,7 @@ export async function performOcgDecision(input: {
   preserveOptionalChain?: boolean;
   preserveOptionalChainForUserId?: string;
 }) {
-  const session = sessions.get(input.matchId);
+  const session = sessions().get(input.matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
   const pending = getPendingMessage(session);
@@ -998,7 +1034,7 @@ export async function performOcgDecision(input: {
   try {
     const core = await loadOcgCore();
     const eventStart = session.messages.length;
-    core.duelSetResponse(session.handle, response as never);
+    sendResponse(core, session, response as never);
     // Triggered effects such as Armed Dragon LV3 can open an optional
     // chain window before asking for the card/position/place choices.
     // Preserve it only when the application already has a visible chain;
@@ -1024,7 +1060,7 @@ export async function performOcgAttack(input: {
   cardId: number;
   zone: number;
 }) {
-  const session = sessions.get(input.matchId);
+  const session = sessions().get(input.matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
 
@@ -1057,7 +1093,7 @@ export async function performOcgAttack(input: {
   try {
     const core = await loadOcgCore();
     const eventStart = session.messages.length;
-    core.duelSetResponse(session.handle, {
+    sendResponse(core, session, {
       type: RESPONSE_SELECT_BATTLECMD,
       action: BATTLE_ATTACK,
       index,
@@ -1083,7 +1119,7 @@ export async function performOcgMonsterAction(input: {
   preserveOptionalChain?: boolean;
   preserveOptionalChainForUserId?: string;
 }) {
-  const session = sessions.get(input.matchId);
+  const session = sessions().get(input.matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
 
@@ -1111,7 +1147,7 @@ export async function performOcgMonsterAction(input: {
   try {
     const core = await loadOcgCore();
     const eventStart = session.messages.length;
-    core.duelSetResponse(session.handle, {
+    sendResponse(core, session, {
       type: RESPONSE_SELECT_IDLECMD,
       action:
         input.action === "summon"
@@ -1137,7 +1173,7 @@ export async function performOcgMonsterAction(input: {
       if (session.players[Number(placeRequest.player)] !== input.userId) {
         throw new Error("O motor solicitou a zona ao jogador incorreto.");
       }
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_PLACE,
         places: [
           {
@@ -1172,7 +1208,7 @@ export async function performOcgSpellAction(input: {
   preserveOptionalChain?: boolean;
   preserveOptionalChainForUserId?: string;
 }) {
-  const session = sessions.get(input.matchId);
+  const session = sessions().get(input.matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
   const pending = getPendingMessage(session);
@@ -1191,7 +1227,7 @@ export async function performOcgSpellAction(input: {
   try {
     const core = await loadOcgCore();
     const eventStart = session.messages.length;
-    core.duelSetResponse(session.handle, {
+    sendResponse(core, session, {
       type: RESPONSE_SELECT_IDLECMD,
       action: input.action === "activate" ? IDLE_ACTIVATE : IDLE_SPELL_SET,
       index,
@@ -1223,7 +1259,7 @@ export async function performOcgChainActivation(input: {
   userId: string;
   cardId: number;
 }) {
-  const session = sessions.get(input.matchId);
+  const session = sessions().get(input.matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
 
@@ -1248,7 +1284,7 @@ export async function performOcgChainActivation(input: {
   try {
     const core = await loadOcgCore();
     const eventStart = session.messages.length;
-    core.duelSetResponse(session.handle, {
+    sendResponse(core, session, {
       type: RESPONSE_SELECT_CHAIN,
       index,
     });
@@ -1263,7 +1299,7 @@ export async function performOcgChainActivation(input: {
 }
 
 export async function passOcgChain(matchId: string, userId: string) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   if (!session) return null;
   const pending = getPendingMessage(session);
   if (
@@ -1276,7 +1312,7 @@ export async function passOcgChain(matchId: string, userId: string) {
   }
   const core = await loadOcgCore();
   const eventStart = session.messages.length;
-  core.duelSetResponse(session.handle, {
+  sendResponse(core, session, {
     type: RESPONSE_SELECT_CHAIN,
     index: null,
   });
@@ -1288,7 +1324,7 @@ export async function passOcgChain(matchId: string, userId: string) {
 }
 
 export async function performOcgEndTurn(matchId: string, userId: string) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
 
@@ -1301,7 +1337,7 @@ export async function performOcgEndTurn(matchId: string, userId: string) {
       pending?.type === MESSAGE_SELECT_CHAIN &&
       pending.forced !== true
     ) {
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_CHAIN,
         index: null,
       });
@@ -1312,7 +1348,7 @@ export async function performOcgEndTurn(matchId: string, userId: string) {
       throw new Error("O OCGCore não permite terminar o turno agora.");
     }
     if (pending.type === MESSAGE_SELECT_IDLECMD && pending.to_ep === true) {
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_IDLECMD,
         action: IDLE_TO_END_PHASE,
         index: null,
@@ -1321,7 +1357,7 @@ export async function performOcgEndTurn(matchId: string, userId: string) {
       pending.type === MESSAGE_SELECT_BATTLECMD &&
       pending.to_ep === true
     ) {
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_BATTLECMD,
         action: BATTLE_TO_END_PHASE,
         index: null,
@@ -1344,7 +1380,7 @@ export async function performOcgPhaseChange(
   userId: string,
   target: "battle" | "main2"
 ) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   if (!session) return null;
   if (session.busy) throw new Error("O motor já está processando outra ação.");
 
@@ -1362,7 +1398,7 @@ export async function performOcgPhaseChange(
       pending.type === MESSAGE_SELECT_IDLECMD &&
       pending.to_bp === true
     ) {
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_IDLECMD,
         action: IDLE_TO_BATTLE_PHASE,
         index: null,
@@ -1372,7 +1408,7 @@ export async function performOcgPhaseChange(
       pending.type === MESSAGE_SELECT_BATTLECMD &&
       pending.to_m2 === true
     ) {
-      core.duelSetResponse(session.handle, {
+      sendResponse(core, session, {
         type: RESPONSE_SELECT_BATTLECMD,
         action: BATTLE_TO_MAIN2,
         index: null,
@@ -1391,7 +1427,7 @@ export async function performOcgPhaseChange(
 }
 
 export function getOcgDuelSessionSnapshot(matchId: string) {
-  const session = sessions.get(matchId);
+  const session = sessions().get(matchId);
   if (!session) return null;
   const pendingMessage = getPendingMessage(session);
   return {
@@ -1408,4 +1444,54 @@ export function getOcgDuelSessionSnapshot(matchId: string) {
     errorCount: session.errors.length,
     createdAt: new Date(session.createdAt).toISOString(),
   };
+}
+
+function playerView(matchId: string, player: string) {
+  return {
+    decision: getOcgPendingDecision(matchId, player),
+    legal: getOcgLegalActions(matchId, player),
+    attacks: getOcgAttackableMonsters(matchId, player),
+  };
+}
+
+type Saved = Replay & {
+  snapshot: ReturnType<typeof getOcgDuelSessionSnapshot>;
+  views: Record<string, ReturnType<typeof playerView>>;
+};
+
+export function saveDuel(matchId: string) {
+  const session = sessions().get(matchId)!;
+  return JSON.stringify({
+    ...session.replay,
+    selectingBattleTarget: session.selectingBattleTarget,
+    snapshot: getOcgDuelSessionSnapshot(matchId),
+    views: Object.fromEntries(session.players.map(id => [id, playerView(matchId, id)])),
+  });
+}
+
+// Polling reads only the requesting player's view. Never return the replay to the browser.
+export function readDuelView(value: string | undefined, userId: string) {
+  if (!value) return null;
+  const saved: Saved = JSON.parse(value);
+  return { snapshot: saved.snapshot, ...saved.views[userId] };
+}
+
+export async function restoreDuel(matchId: string, value: string) {
+  const saved: Saved = JSON.parse(value);
+  await createOcgDuelSession({ ...saved, matchId });
+  const session = sessions().get(matchId)!;
+  const core = await loadOcgCore();
+  for (const response of saved.responses) {
+    sendResponse(core, session, response);
+    // Automatic passes are already part of the journal.
+    await processUntilDecision(core, session, false);
+  }
+  session.selectingBattleTarget = saved.selectingBattleTarget;
+  session.createdAt = Date.parse(saved.snapshot!.createdAt);
+  const current = getOcgDuelSessionSnapshot(matchId)!;
+  if (current.messageCount !== saved.snapshot?.messageCount ||
+      current.pendingMessageType !== saved.snapshot.pendingMessageType ||
+      current.pendingPlayerId !== saved.snapshot.pendingPlayerId) {
+    throw Error("Estado do duelo divergente.");
+  }
 }

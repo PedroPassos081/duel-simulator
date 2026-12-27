@@ -2,12 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isDuelGameState, type DuelChainState } from "@/lib/duel/game-state";
-import {
-  getOcgDuelSessionSnapshot,
-  getOcgAttackableMonsters,
-  getOcgLegalActions,
-  getOcgPendingDecision,
-} from "@/lib/duel/ocgcore-session";
+import { readDuelView } from "@/lib/duel/ocgcore-session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -114,10 +109,11 @@ export async function GET(
   const opponentState = opponentPlayer
     ? storedState?.players[opponentPlayer.userId]
     : undefined;
-  const pendingDecision = getOcgPendingDecision(room.id, userId);
-  const ocgLegalActions = getOcgLegalActions(room.id, userId);
-  const attackableMonsters = getOcgAttackableMonsters(room.id, userId);
-  const ocgSnapshot = getOcgDuelSessionSnapshot(room.id);
+  const view = readDuelView(storedState?.ocgReplay, userId);
+  const pendingDecision = view?.decision ?? null;
+  const ocgLegalActions = view?.legal ?? null;
+  const attackableMonsters = view?.attacks ?? null;
+  const ocgSnapshot = view?.snapshot ?? null;
   // Janela de resposta: a corrente salva ou, se o motor está esperando uma
   // SELECT_CHAIN que ainda não foi registrada, uma janela sem elos.
   const chainState: DuelChainState | undefined =

@@ -9,6 +9,7 @@ import {
   type DuelPlayerState,
 } from "@/lib/duel/game-state";
 import {
+  createOcgDuelSession, restoreDuel, saveDuel, withDuelSession,
   getOcgDuelSessionSnapshot,
   getOcgLegalActions,
   passOcgChain,
@@ -323,26 +324,31 @@ function applyOcgEvents(state: DuelGameState, events: OcgStateEvent[]) {
   return phase;
 }
 
+const previous = new WeakMap<DuelGameState, DuelGameState>();
+
 async function persistDuelState(
   matchId: string,
   state: DuelGameState,
   phase?: string | null
 ) {
+  const where = { id: matchId, status: "active", engineState: { equals: previous.get(state)! } };
+  state.ocgReplay = saveDuel(matchId);
   if (!state.winnerId) {
     await prisma.match.update({
-      where: { id: matchId },
+      where,
       data: {
         engineState: state,
         currentTurn: state.turn,
         ...(phase ? { currentPhase: phase } : {}),
       },
     });
+    previous.set(state, structuredClone(state));
     return;
   }
 
   await prisma.$transaction([
     prisma.match.update({
-      where: { id: matchId },
+      where,
       data: {
         status: "finished",
         finishedAt: new Date(),
@@ -366,6 +372,15 @@ export async function POST(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  return withDuelSession(() => handleAction(request, params)).catch(error => {
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "O duelo mudou. Atualize a partida." }, { status: 409 });
+    }
+    throw error;
+  });
+}
+
+async function handleAction(request: Request, params: { id: string }) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) {
@@ -384,7 +399,33 @@ export async function POST(
     return NextResponse.json({ error: "Duelo indisponível." }, { status: 409 });
   }
 
-  const state = structuredClone(room.engineState) as DuelGameState;
+  const original = room.engineState;
+  const state = structuredClone(original) as DuelGameState;
+  previous.set(state, original);
+  try {
+    if (state.ocgReplay) {
+      await restoreDuel(room.id, state.ocgReplay);
+    } else {
+      // Only untouched opening positions can be recovered without a journal.
+      const first = room.firstPlayerId;
+      const second = room.players.find(p => p.userId !== first)?.userId;
+      if (!first || !second || state.turn !== 1 || room.currentPhase !== "main1" ||
+        state.chain || state.pendingChainSource || Object.values(state.players).some(p =>
+          p.hand.length !== 5 || p.monsters.length || p.spellTraps.length ||
+          p.graveyard.length || p.banished.length || p.normalSummoned || p.lifePoints !== 8000)) {
+        return NextResponse.json({ error: "Partida antiga sem histórico. Inicie um novo duelo." }, { status: 409 });
+      }
+      await createOcgDuelSession({
+        matchId: room.id, firstPlayerId: first, secondPlayerId: second,
+        decks: Object.fromEntries(Object.entries(state.players).map(([id,p]) =>
+          [id, { main: [...p.hand, ...p.deck], extra: [...p.extra] }])),
+      });
+    }
+  } catch (error) {
+    console.error("OCGCore: falha ao recuperar partida", error);
+    return NextResponse.json({ error: "Não foi possível recuperar a partida." }, { status: 503 });
+  }
+
   // Se o motor ficou esperando uma resposta de corrente sem uma janela visível
   // (ex.: estado salvo antes desta correção), recria a janela antes de tudo e
   // já salva, para o prazo de 20s valer mesmo que esta ação seja recusada.
@@ -425,7 +466,7 @@ export async function POST(
         advanceChain(
           state,
           ocgResult.pendingMessageType ?? null,
-          ocgResult.pendingPlayerId
+          ocgResult.pendingPlayerId ?? null
         );
       } else if (state.pendingChainSource) {
         if (
@@ -485,7 +526,7 @@ export async function POST(
         const chainStatus = advanceChain(
           state,
           ocgResult.pendingMessageType ?? null,
-          ocgResult.pendingPlayerId
+          ocgResult.pendingPlayerId ?? null
         );
         await persistDuelState(room.id, state, resolvedPhase);
         return NextResponse.json({ ok: true, chainStatus });
@@ -544,7 +585,7 @@ export async function POST(
     const chainStatus = advanceChain(
       state,
       ocgResult.pendingMessageType ?? null,
-      ocgResult.pendingPlayerId
+      ocgResult.pendingPlayerId ?? null
     );
     if (chainStatus !== "resolved") {
       await persistDuelState(room.id, state, resolvedPhase);

@@ -30,6 +30,7 @@ export type DuelChainState = {
 };
 
 export type DuelGameState = {
+  ocgReplay?: string;
   players: Record<string, DuelPlayerState>;
   turnPlayerId: string;
   turn: number;

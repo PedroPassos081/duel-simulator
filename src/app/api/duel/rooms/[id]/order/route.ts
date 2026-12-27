@@ -4,7 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { DuelPlayerState } from "@/lib/duel/game-state";
-import { createOcgDuelSession } from "@/lib/duel/ocgcore-session";
+import { createOcgDuelSession, withDuelSession, saveDuel } from "@/lib/duel/ocgcore-session";
 
 const schema = z.object({ goFirst: z.boolean() });
 
@@ -84,8 +84,22 @@ export async function POST(
     };
   }
 
+  const initial = await withDuelSession(async () => {
+    const ocgCore = await createOcgDuelSession({
+      matchId: room.id, firstPlayerId, secondPlayerId:
+        room.players.find(player => player.userId !== firstPlayerId)!.userId,
+      decks: ocgDecks,
+    });
+    return { ocgCore, ocgReplay: saveDuel(room.id) };
+  }).catch(error => {
+    console.error("OCGCore: falha ao iniciar", error);
+    return null;
+  });
+  if (!initial) return NextResponse.json(
+    { error: "O motor não iniciou. Tente escolher a ordem novamente." }, { status: 503 }
+  );
   await prisma.match.update({
-    where: { id: room.id },
+    where: { id: room.id, status: "choosing" },
     data: {
       status: "active",
       startedAt: new Date(),
@@ -97,6 +111,7 @@ export async function POST(
       currentPhase: "main1",
       firstPlayerId,
       engineState: {
+        ocgReplay: initial.ocgReplay,
         players: enginePlayers,
         turnPlayerId: firstPlayerId,
         turn: 1,
@@ -104,18 +119,5 @@ export async function POST(
     },
   });
 
-  let ocgCore = null;
-  try {
-    ocgCore = await createOcgDuelSession({
-      matchId: room.id,
-      firstPlayerId,
-      secondPlayerId:
-        room.players.find((player) => player.userId !== firstPlayerId)!.userId,
-      decks: ocgDecks,
-    });
-  } catch (error) {
-    console.error(`Falha ao iniciar OCGCore na sala ${room.id}:`, error);
-  }
-
-  return NextResponse.json({ status: "active", firstPlayerId, ocgCore });
+  return NextResponse.json({ status: "active", firstPlayerId, ocgCore: initial.ocgCore });
 }

@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import "server-only";
 
 import { existsSync } from "node:fs";
@@ -24,14 +25,18 @@ export type OcgCardData = {
 
 const defaultRoot = resolve(process.cwd(), "resources", "ocgcore");
 
+const bundle = join(defaultRoot, "runtime");
+const packed = existsSync(join(bundle, "scripts.gz"));
+let scriptsByName: Record<string, string> | undefined;
+
 export function getOcgCoreResourcePaths() {
   return {
     cardDatabase:
       process.env.OCGCORE_CARD_DB_PATH?.trim() ||
-      resolve(defaultRoot, "BabelCDB", "cards.cdb"),
+      (packed ? join(bundle, "cards.cdb") : resolve(defaultRoot, "BabelCDB", "cards.cdb")),
     scripts:
       process.env.OCGCORE_SCRIPT_DIR?.trim() ||
-      resolve(defaultRoot, "CardScripts"),
+      (packed ? bundle : resolve(defaultRoot, "CardScripts")),
   };
 }
 
@@ -126,6 +131,7 @@ function safeScriptPath(root: string, name: string) {
 
 export async function readOcgScript(name: string): Promise<string | null> {
   const { scripts } = getOcgCoreResourcePaths();
+  if (scripts === bundle) return readOcgScriptSync(name);
   const candidates = [
     safeScriptPath(scripts, name),
     safeScriptPath(scripts, `official/${name}`),
@@ -143,6 +149,11 @@ export async function readOcgScript(name: string): Promise<string | null> {
 }
 
 export function readOcgScriptSync(name: string): string | null {
+  if (getOcgCoreResourcePaths().scripts === bundle) {
+    scriptsByName ??= JSON.parse(gunzipSync(readFileSync(join(bundle, "scripts.gz"))).toString());
+    const script = scriptsByName?.[name.replace(/^\/+/, "")];
+    return typeof script === "string" ? script : null;
+  }
   const { scripts } = getOcgCoreResourcePaths();
   const candidates = [
     safeScriptPath(scripts, name),
