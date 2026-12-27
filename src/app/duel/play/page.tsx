@@ -1191,32 +1191,42 @@ function PreDuelGate({
   const [sending, setSending] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(15);
+  const [submitError, setSubmitError] = useState("");
   const [syncError, setSyncError] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let timer: number;
+    const controller = new AbortController();
     async function refresh() {
-      const response = await fetch(
-        `/api/duel/rooms/${roomId}?time=${Date.now()}`,
-        {
-        cache: "no-store",
-          headers: { "Cache-Control": "no-cache" },
+      try {
+        const response = await fetch(
+          `/api/duel/rooms/${roomId}?time=${Date.now()}`,
+          {
+            signal: controller.signal,
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache" },
+          }
+        );
+        if (response.ok && active) {
+          const nextRoom: RoomState = await response.json();
+          setRoom(nextRoom);
+          onGameState(nextRoom.game);
+          setSyncError(false);
+        } else if (active) {
+          setSyncError(true);
         }
-      );
-      if (response.ok && active) {
-        const nextRoom: RoomState = await response.json();
-        setRoom(nextRoom);
-        onGameState(nextRoom.game);
-        setSyncError(false);
-      } else if (active) {
-        setSyncError(true);
+      } catch {
+        if (active) setSyncError(true);
+      } finally {
+        if (active) timer = window.setTimeout(refresh, 700);
       }
     }
     refresh();
-    const timer = window.setInterval(refresh, 700);
     return () => {
       active = false;
-      window.clearInterval(timer);
+      controller.abort();
+      window.clearTimeout(timer);
     };
   }, [roomId, onGameState]);
 
@@ -1235,28 +1245,30 @@ function PreDuelGate({
     return () => window.clearInterval(timer);
   }, [room?.rpsDeadline]);
 
+  useEffect(() => setSubmitError(""), [room?.rpsRound, room?.status]);
+
   if (room?.status === "active" || room?.status === "finished") return null;
   const me = room?.players.find((player) => player.id === room.meId);
   const winner = room?.rpsWinnerId === room?.meId;
 
-  async function chooseRps(choice: "rock" | "paper" | "scissors") {
+  async function submit(path: "rps" | "order", data: object) {
     setSending(true);
-    await fetch(`/api/duel/rooms/${roomId}/rps`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ choice }),
-    });
-    setSending(false);
-  }
-
-  async function chooseOrder(goFirst: boolean) {
-    setSending(true);
-    await fetch(`/api/duel/rooms/${roomId}/order`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ goFirst }),
-    });
-    setSending(false);
+    setSubmitError("");
+    try {
+      const response = await fetch(`/api/duel/rooms/${roomId}/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setSubmitError(body?.error || "Erro ao enviar a escolha. Confira a sala e tente novamente.");
+      }
+    } catch {
+      setSubmitError("Falha na conexão. Confira a sala e tente novamente.");
+    } finally {
+      setSending(false);
+    }
   }
 
   async function cancelSearch() {
@@ -1312,7 +1324,7 @@ function PreDuelGate({
               ].map(({ value, label, Icon }) => (
                 <button
                   key={value}
-                  onClick={() => chooseRps(value)}
+                  onClick={() => submit("rps", { choice: value, round: room.rpsRound })}
                   disabled={sending || me?.choiceSubmitted}
                   className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-5 font-black transition hover:border-edison-gold hover:bg-edison-gold/10 disabled:opacity-40"
                 >
@@ -1335,10 +1347,10 @@ function PreDuelGate({
               Escolha a ordem do duelo.
             </p>
             <div className="mt-7 grid grid-cols-2 gap-3">
-              <button onClick={() => chooseOrder(true)} disabled={sending} className="rounded-xl bg-edison-gold px-5 py-4 font-black text-black disabled:opacity-50">
+              <button onClick={() => submit("order", { goFirst: true })} disabled={sending} className="rounded-xl bg-edison-gold px-5 py-4 font-black text-black disabled:opacity-50">
                 Quero começar
               </button>
-              <button onClick={() => chooseOrder(false)} disabled={sending} className="rounded-xl border border-white/15 bg-white/5 px-5 py-4 font-black disabled:opacity-50">
+              <button onClick={() => submit("order", { goFirst: false })} disabled={sending} className="rounded-xl border border-white/15 bg-white/5 px-5 py-4 font-black disabled:opacity-50">
                 Quero ir em segundo
               </button>
             </div>
@@ -1352,6 +1364,7 @@ function PreDuelGate({
             </p>
           </>
         )}
+        {submitError && <p role="alert" className="mt-4 text-sm text-red-300">{submitError}</p>}
       </section>
     </div>
   );

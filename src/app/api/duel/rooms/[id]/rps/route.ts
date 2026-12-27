@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { resolveRound } from "@/lib/duel/rps";
 
 const schema = z.object({
+  round: z.number().int().positive(),
   choice: z.enum(["rock", "paper", "scissors"]),
 });
-
-const beats = {
-  rock: "scissors",
-  paper: "rock",
-  scissors: "paper",
-} as const;
 
 export async function POST(
   request: Request,
@@ -27,65 +22,10 @@ export async function POST(
     return NextResponse.json({ error: "Escolha inválida." }, { status: 400 });
   }
 
-  const result = await prisma.$transaction(async (tx) => {
-    const room = await tx.match.findFirst({
-      where: { id: params.id, status: "rps", players: { some: { userId } } },
-      include: { players: true },
-    });
-    if (
-      !room ||
-      room.players.length !== 2 ||
-      !room.rpsDeadline ||
-      room.rpsDeadline.getTime() <= Date.now()
-    ) {
-      return null;
-    }
-
-    await tx.matchPlayer.update({
-      where: { matchId_userId: { matchId: room.id, userId } },
-      data: { rpsChoice: parsed.data.choice },
-    });
-    const players = await tx.matchPlayer.findMany({
-      where: { matchId: room.id },
-    });
-    if (!players.every((player) => player.rpsChoice)) {
-      return { status: "rps" };
-    }
-
-    const [first, second] = players;
-    if (first.rpsChoice === second.rpsChoice) {
-      await tx.matchPlayer.updateMany({
-        where: { matchId: room.id },
-        data: { rpsChoice: null },
-      });
-      await tx.match.update({
-        where: { id: room.id },
-        data: {
-          rpsRound: { increment: 1 },
-          rpsDeadline: new Date(Date.now() + 15_000),
-        },
-      });
-      return { status: "tie" };
-    }
-
-    const winner =
-      beats[first.rpsChoice as keyof typeof beats] === second.rpsChoice
-        ? first
-        : second;
-    await tx.match.update({
-      where: { id: room.id },
-      data: {
-        status: "choosing",
-        currentPhase: "choosing_order",
-        rpsWinnerId: winner.userId,
-      },
-    });
-    return { status: "choosing", winnerId: winner.userId };
-  });
-
+  const result = await resolveRound(params.id, userId, parsed.data.round, parsed.data.choice);
   if (!result) {
     return NextResponse.json(
-      { error: "Sala indisponível para esta escolha." },
+      { error: "A rodada mudou. Confira a sala antes de escolher de novo." },
       { status: 409 }
     );
   }

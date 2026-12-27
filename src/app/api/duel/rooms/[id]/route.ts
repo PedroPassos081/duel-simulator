@@ -1,3 +1,4 @@
+import { resolveRound } from "@/lib/duel/rps";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -25,12 +26,7 @@ export async function GET(
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
-  await prisma.matchPlayer.updateMany({
-    where: { matchId: params.id, userId },
-    data: { lastSeenAt: new Date() },
-  });
-
-  let room = await prisma.match.findFirst({
+  const loadRoom = () => prisma.match.findFirst({
     where: { id: params.id, players: { some: { userId } } },
     include: {
       players: {
@@ -38,67 +34,29 @@ export async function GET(
           userId: true,
           result: true,
           rpsChoice: true,
+          lastSeenAt: true,
           user: { select: { name: true, username: true, image: true } },
         },
       },
     },
   });
+  let room = await loadRoom();
   if (!room) {
     return NextResponse.json({ error: "Sala não encontrada." }, { status: 404 });
   }
 
-  if (
-    room.status === "rps" &&
-    room.rpsDeadline &&
-    room.rpsDeadline.getTime() <= Date.now()
-  ) {
-    const submitted = room.players.filter((player) => player.rpsChoice);
-
-    if (submitted.length === 1) {
-      room = await prisma.match.update({
-        where: { id: room.id },
-        data: {
-          status: "choosing",
-          currentPhase: "choosing_order",
-          rpsWinnerId: submitted[0].userId,
-          rpsDeadline: null,
-        },
-        include: {
-          players: {
-            select: {
-              userId: true,
-              result: true,
-              rpsChoice: true,
-              user: { select: { name: true, username: true, image: true } },
-            },
-          },
-        },
-      });
-    } else if (submitted.length === 0) {
-      room = await prisma.$transaction(async (tx) => {
-        await tx.matchPlayer.updateMany({
-          where: { matchId: room!.id },
-          data: { rpsChoice: null },
-        });
-        return tx.match.update({
-          where: { id: room!.id },
-          data: {
-            rpsRound: { increment: 1 },
-            rpsDeadline: new Date(Date.now() + 15_000),
-          },
-          include: {
-            players: {
-              select: {
-                userId: true,
-                result: true,
-                rpsChoice: true,
-                user: { select: { name: true, username: true, image: true } },
-              },
-            },
-          },
-        });
-      });
-    }
+  const lastSeen = room.players.find(p => p.userId === userId)?.lastSeenAt;
+  if (room.status === "waiting" || (lastSeen && Date.now() - lastSeen.getTime() >= 15000)) {
+    await prisma.matchPlayer.updateMany({
+      where: { matchId: room.id, userId }, data: { lastSeenAt: new Date() },
+    });
+  }
+  if (room.status === "rps" && room.rpsDeadline &&
+      (room.rpsDeadline.getTime() <= Date.now() ||
+       (room.players.length === 2 && room.players.every(p => p.rpsChoice)))) {
+    await resolveRound(room.id, userId, room.rpsRound);
+    room = await loadRoom();
+    if (!room) return NextResponse.json({ error: "Sala encerrada." }, { status: 404 });
   }
 
   const storedState = isDuelGameState(room.engineState)
