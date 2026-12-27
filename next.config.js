@@ -2,7 +2,7 @@
 const nextConfig = {
   experimental: {
     outputFileTracingIncludes: {
-      "/api/duel/rooms/**": [
+      "/api/duel/**": [
         "./resources/ocgcore/runtime/*",
         "./node_modules/@n1xx1/ocgcore-wasm/package.json",
         "./node_modules/@n1xx1/ocgcore-wasm/dist/*.js",
